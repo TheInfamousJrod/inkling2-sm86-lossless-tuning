@@ -1,0 +1,9 @@
+# Example systemd drop-in for persisting Ampere V/F curves after your base GPU power unit.
+# Place at /etc/systemd/system/<your-gpu-power>.service.d/30-vf-undervolt.conf
+# (Use prefix 30- so it runs AFTER any 20-* power-limit drop-in!)
+[Service]
+# Example TP4 (4x RTX 3090) 300W Eco-Turbo: +120 MHz V/F shift, 1920 MHz boost ceiling, 300 W cap
+ExecStartPost=/usr/local/bin/ampere_vf_tune.sh 0 120 1920 300
+ExecStartPost=/usr/local/bin/ampere_vf_tune.sh 1 120 1920 300
+ExecStartPost=/usr/local/bin/ampere_vf_tune.sh 2 120 1920 300
+ExecStartPost=/usr/local/bin/ampere_vf_tune.sh 3 120 1920 300
