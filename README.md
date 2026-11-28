@@ -63,16 +63,16 @@ Use this table to pick **exactly** the pieces that apply to your machine:
 ### 1. Build the Isolated Lossless vLLM Overlay
 Prerequisites:
 - Base `Hiutaky/vllm` Ampere overlay (e.g. `~/.local/share/wren-inkling-vllm-overlay`)
-- Sibling repo `../vllm-nvlink-pair-comm`
-- Optional: `lulakien` lossless Triton helper files (`skinny_gemm.py`, `e4m3.py`, `attention_sm90.py`, `attn_res.py`, `moe_align_block_size.py`)
+- `lulakien` lossless Triton helper files (`skinny_gemm.py`, `e4m3.py`, `attention_sm90.py`, `attn_res.py`, `moe_align_block_size.py`)
+- Optional (NVLink-paired TP2/TP4 rigs only): sibling repo `../vllm-nvlink-pair-comm` (omit `--comm-dir` for single-GPU or non-NVLink PCIe setups; the builder skips the NVLink collective hooks automatically)
 
 ```bash
 python3 build_lossless_overlay.py \
   --orig ~/.local/share/vllm-inkling-base \
   --out ~/.local/share/vllm-inkling2-lossless-opt \
-  --comm-dir ../vllm-nvlink-pair-comm/vllm_nvlink_pair_comm \
   --lulakien-patches /path/to/lulakien-patches \
   --humming-dir ./configs
+  # Add --comm-dir ../vllm-nvlink-pair-comm/vllm_nvlink_pair_comm on NVLink-paired TP2/TP4 rigs
 ```
 
 ### 2. (Recommended for Non-Unlocked or Different GPUs) Autotune Humming v3 for Your Silicon

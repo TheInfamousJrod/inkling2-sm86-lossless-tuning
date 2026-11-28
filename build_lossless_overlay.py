@@ -22,7 +22,7 @@ from pathlib import Path
 _ap = argparse.ArgumentParser(description="Build an isolated, 100% weight-lossless, env-gated vLLM overlay for Inkling-2-Mini on SM86.")
 _ap.add_argument("--orig", required=True, type=Path, help="Path to untouched base vLLM/Inkling2 overlay")
 _ap.add_argument("--out", required=True, type=Path, help="Destination path for optimized isolated overlay")
-_ap.add_argument("--comm-dir", type=Path, default=Path(__file__).resolve().parent.parent / "vllm-nvlink-pair-comm" / "vllm_nvlink_pair_comm", help="Directory containing tp4_hierar.py and tp2_nvlink.py")
+_ap.add_argument("--comm-dir", type=Path, default=None, help="Optional directory containing tp4_hierar.py and tp2_nvlink.py from vllm-nvlink-pair-comm (auto-detected if cloned as a sibling repo; omit for single-GPU or non-NVLink PCIe setups)")
 _ap.add_argument("--lulakien-patches", required=True, type=Path, help="Directory containing lossless Triton helpers (skinny_gemm.py, e4m3.py, attention_sm90.py, attn_res.py, moe_align_block_size.py)")
 _ap.add_argument("--humming-dir", type=Path, default=Path(__file__).resolve().parent / "configs", help="Directory containing humming_v3_tp2*.json and humming_v3_tp4*.json")
 _args = _ap.parse_args()
@@ -30,8 +30,20 @@ _args = _ap.parse_args()
 ORIG = _args.orig.expanduser().resolve()
 OPT = _args.out.expanduser().resolve()
 LK = _args.lulakien_patches.expanduser().resolve()
-COMM_DIR = _args.comm_dir.expanduser().resolve()
 HUMMING_DIR = _args.humming_dir.expanduser().resolve()
+
+_default_comm = (Path(__file__).resolve().parent.parent / "vllm-nvlink-pair-comm" / "vllm_nvlink_pair_comm").resolve()
+if _args.comm_dir is not None:
+    COMM_DIR = _args.comm_dir.expanduser().resolve()
+    if not (COMM_DIR / "tp4_hierar.py").exists() or not (COMM_DIR / "tp2_nvlink.py").exists():
+        raise FileNotFoundError(f"--comm-dir {COMM_DIR} does not contain tp4_hierar.py and tp2_nvlink.py")
+    HAS_COMM = True
+elif (_default_comm / "tp4_hierar.py").exists() and (_default_comm / "tp2_nvlink.py").exists():
+    COMM_DIR = _default_comm
+    HAS_COMM = True
+else:
+    COMM_DIR = None
+    HAS_COMM = False
 
 # Start from a completely fresh copy of the untouched original overlay
 if OPT.exists():
@@ -57,9 +69,12 @@ if "launch_pdl=True" in sg_txt:
     sg_txt = "from . import pdl_supported\n" + sg_txt.replace("launch_pdl=True", "launch_pdl=pdl_supported()")
     sg_p.write_text(sg_txt)
 shutil.copy2(LK / "e4m3.py", OPT / "models/inkling2/nvidia/ops/e4m3.py")
-shutil.copy2(COMM_DIR / "tp4_hierar.py", OPT / "distributed/device_communicators/tp4_hierar.py")
-shutil.copy2(COMM_DIR / "tp2_nvlink.py", OPT / "distributed/device_communicators/tp2_nvlink.py")
-print("  copied skinny_gemm.py (pdl safe), e4m3.py, tp4_hierar.py (v3), tp2_nvlink.py (v1)")
+if HAS_COMM:
+    shutil.copy2(COMM_DIR / "tp4_hierar.py", OPT / "distributed/device_communicators/tp4_hierar.py")
+    shutil.copy2(COMM_DIR / "tp2_nvlink.py", OPT / "distributed/device_communicators/tp2_nvlink.py")
+    print("  copied skinny_gemm.py (pdl safe), e4m3.py, tp4_hierar.py (v3), tp2_nvlink.py (v1)")
+else:
+    print("  copied skinny_gemm.py (pdl safe), e4m3.py (skipped NVLink-pair collectives: --comm-dir not provided/found)")
 
 # 2. VLLM_SCONV_TAIL=1 (sconv_swa_attn.py, inkling2/nvidia/ops/sconv.py, inkling/nvidia/ops/sconv.py)
 p = OPT / "models/inkling/nvidia/sconv_swa_attn.py"
@@ -581,12 +596,13 @@ must_replace(
     "model.py in-place softcap",
 )
 
-# 10. VLLM_TP4_HIERAR=1 & VLLM_TP2_NVLINK=1 hooks in cuda_communicator.py
-p = OPT / "distributed/device_communicators/cuda_communicator.py"
-must_replace(
-    p,
-    "        logger.info_once(\n            \"Using %s all-reduce backends",
-    """        self.tp4_hier = None
+# 10. VLLM_TP4_HIERAR=1 & VLLM_TP2_NVLINK=1 hooks in cuda_communicator.py (only when --comm-dir is present)
+if HAS_COMM:
+    p = OPT / "distributed/device_communicators/cuda_communicator.py"
+    must_replace(
+        p,
+        "        logger.info_once(\n            \"Using %s all-reduce backends",
+        """        self.tp4_hier = None
         self.tp2_nvl = None
         import os as _os_tp4
         if (
@@ -607,24 +623,24 @@ must_replace(
             enabled_ar_backends.insert(0, "TP2_NVLINK")
         logger.info_once(
             "Using %s all-reduce backends""",
-    "cuda_communicator tp4_hier & tp2_nvl init",
-)
-must_replace(
-    p,
-    "    def all_reduce(self, input_):",
-    """    def all_reduce(self, input_):
+        "cuda_communicator tp4_hier & tp2_nvl init",
+    )
+    must_replace(
+        p,
+        "    def all_reduce(self, input_):",
+        """    def all_reduce(self, input_):
         tp4_h = getattr(self, "tp4_hier", None)
         if tp4_h is not None and tp4_h.eligible_ar(input_):
             return tp4_h.all_reduce(input_)
         tp2_n = getattr(self, "tp2_nvl", None)
         if tp2_n is not None and tp2_n.eligible_ar(input_):
             return tp2_n.all_reduce(input_)""",
-    "cuda_communicator tp4_hier & tp2_nvl all_reduce",
-)
-must_replace(
-    p,
-    "        if dim == 0 and should_nccl_symm_mem_ag_rs():",
-    """        tp4_h = getattr(self, "tp4_hier", None)
+        "cuda_communicator tp4_hier & tp2_nvl all_reduce",
+    )
+    must_replace(
+        p,
+        "        if dim == 0 and should_nccl_symm_mem_ag_rs():",
+        """        tp4_h = getattr(self, "tp4_hier", None)
         if tp4_h is not None and tp4_h.eligible_ag(input_.contiguous()):
             inp_c = input_.contiguous()
             isz = inp_c.size()
@@ -639,8 +655,10 @@ must_replace(
             out = tp2_n.all_gather(inp_c).movedim(0, d)
             return out.reshape(isz[:d] + (self.world_size * isz[d],) + isz[d + 1:])
         if dim == 0 and should_nccl_symm_mem_ag_rs():""",
-    "cuda_communicator tp4_hier & tp2_nvl all_gather",
-)
+        "cuda_communicator tp4_hier & tp2_nvl all_gather",
+    )
+else:
+    print("  skipped [cuda_communicator NVLink-pair hooks] (no --comm-dir)")
 
 # 10b. VLLM_SM86_GEMV=1 selective SM86 Low-M BF16 GEMV in ops/gemv.py
 p_gemv = OPT / "models/inkling2/nvidia/ops/gemv.py"
@@ -920,9 +938,6 @@ check_files = [
     "models/inkling2/nvidia/ops/attention.py",
     "models/inkling2/nvidia/ops/moe_sm90.py",
     "models/inkling2/nvidia/model.py",
-    "distributed/device_communicators/tp4_hierar.py",
-    "distributed/device_communicators/tp2_nvlink.py",
-    "distributed/device_communicators/cuda_communicator.py",
     "models/inkling2/nvidia/ops/gemv.py",
     "models/inkling2/nvidia/ops/dspark.py",
     "models/inkling2/nvidia/dspark.py",
@@ -930,6 +945,12 @@ check_files = [
     "v1/worker/extensible_kv_cache.py",
     "model_executor/layers/fused_moe/moe_align_block_size.py",
 ]
+if HAS_COMM:
+    check_files.extend([
+        "distributed/device_communicators/tp4_hierar.py",
+        "distributed/device_communicators/tp2_nvlink.py",
+        "distributed/device_communicators/cuda_communicator.py",
+    ])
 for rel in check_files:
     py_compile.compile(str(OPT / rel), doraise=True)
 print(f"ALL {len(check_files)} OVERLAY FILES COMPILED CLEANLY!")
