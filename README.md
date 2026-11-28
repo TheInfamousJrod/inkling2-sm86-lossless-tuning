@@ -22,6 +22,7 @@ This toolkit builds directly on outstanding open-source community work — none 
     grep -o 'gpu_unlock[^ ]*' /proc/cmdline || echo "gpu_unlock not active in /proc/cmdline"
     python3 -c 'import torch, time; a=torch.randn(4096,4096,dtype=torch.bfloat16,device="cuda"); b=torch.randn(4096,4096,dtype=torch.bfloat16,device="cuda"); [a@b for _ in range(10)]; torch.cuda.synchronize(); t=time.perf_counter(); [a@b for _ in range(50)]; torch.cuda.synchronize(); print(f"{50*2*4096**3/(time.perf_counter()-t)/1e12:.1f} TFLOPS (~71=stock, ~130-142=unlocked)")'
     ```
+- **Honest Speed + Quality Benchmark Suite (used for every MMLU, GSM8K, recall, and `ms/step` gate in this project):** [`TheInfamousJrod/vllm-honest-bench-speed-and-quality-tests`](https://github.com/TheInfamousJrod/vllm-honest-bench-speed-and-quality-tests)
 - **Verification Harness:** [`thinking-machines-lab/inkling-verify`](https://github.com/thinking-machines-lab/inkling-verify) — used for full 44-case needle-in-a-haystack validation.
 
 ---
