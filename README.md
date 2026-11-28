@@ -32,8 +32,9 @@ Use this table to pick **exactly** the pieces that apply to your machine:
 
 | Optimization / Tool | Exact Rig Only (WRX80 + `gpu-unlock`) | Any RTX 3090 / SM86 (No NVLink) | 2× 3090 / Ampere w/ NVLink (TP2) | 4× 3090 / Ampere w/ 2× NVLink Pairs (TP4) | Any GPU Running Inkling-2-Mini (4090/5090/H100) | Any vLLM Multi-GPU Linux Host |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **`vllm-nvlink-pair-comm` (`TP4-HIERAR v3`)** | — | — | — | **YES (5.4× prefill, 4.0× dec)** | — | **Any model on 2×NVLink TP4** |
+| **`vllm-nvlink-pair-comm` (`TP4-HIERAR v3`)** | — | — | — | **YES (5.49× prefill, 4.0× dec)** | — | **Any model on 2×NVLink TP4** |
 | **`vllm-nvlink-pair-comm` (`TP2-NVLink4 v1`)** | — | — | **YES (5.44× AR, 3.77× AG)** | — | — | **Any model on NVLink TP2** |
+| **`vllm-nvlink-pair-comm` (`PCIe-CE v1`, `VLLM_PCIE_COMM=1`)** | — | **YES (2×/4× PCIe: 3.0–3.75× AR, 3.8–4.27× AG!)** | Fallback | Fallback | **YES (4090/5090 PCIe!)** | **Any non-NVLink TP2/TP4/TP8** |
 | **`VLLM_MARKOV_FUSED=1`** (Fused DSpark Markov step, **2.93×**) | — | **YES** | **YES** | **YES** | **YES (any GPU w/ DSpark)** | — |
 | **`VLLM_SCONV_TAIL=1`** (+33–59% KV cache, PR #69444) | — | **YES** | **YES** | **YES** | **YES** | — |
 | **`INKLING2_FAR_ATTN=1`**, **`VLLM_ATTN_RES_2PASS=1`**, in-place softcap | — | **YES** | **YES** | **YES** | **YES** | — |
@@ -64,7 +65,7 @@ Use this table to pick **exactly** the pieces that apply to your machine:
 Prerequisites:
 - Base `Hiutaky/vllm` Ampere overlay (e.g. `~/.local/share/wren-inkling-vllm-overlay`)
 - `lulakien` lossless Triton helper files (`skinny_gemm.py`, `e4m3.py`, `attention_sm90.py`, `attn_res.py`, `moe_align_block_size.py`)
-- Optional (NVLink-paired TP2/TP4 rigs only): sibling repo `../vllm-nvlink-pair-comm` (omit `--comm-dir` for single-GPU or non-NVLink PCIe setups; the builder skips the NVLink collective hooks automatically)
+- Optional (multi-GPU TP2/TP4/TP8 rigs, both NVLink-paired AND non-NVLink PCIe): sibling repo `../vllm-nvlink-pair-comm` (omit `--comm-dir` on single-GPU rigs; on non-NVLink multi-GPU rigs pass `--comm-dir` and enable `VLLM_PCIE_COMM=1`)
 
 ```bash
 python3 build_lossless_overlay.py \
@@ -72,7 +73,7 @@ python3 build_lossless_overlay.py \
   --out ~/.local/share/vllm-inkling2-lossless-opt \
   --lulakien-patches /path/to/lulakien-patches \
   --humming-dir ./configs
-  # Add --comm-dir ../vllm-nvlink-pair-comm/vllm_nvlink_pair_comm on NVLink-paired TP2/TP4 rigs
+  # Add --comm-dir ../vllm-nvlink-pair-comm/vllm_nvlink_pair_comm on multi-GPU TP2/TP4 rigs (NVLink OR pure-PCIe via VLLM_PCIE_COMM=1)
 ```
 
 ### 2. (Recommended for Non-Unlocked or Different GPUs) Autotune Humming v3 for Your Silicon

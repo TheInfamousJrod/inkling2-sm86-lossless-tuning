@@ -72,9 +72,15 @@ shutil.copy2(LK / "e4m3.py", OPT / "models/inkling2/nvidia/ops/e4m3.py")
 if HAS_COMM:
     shutil.copy2(COMM_DIR / "tp4_hierar.py", OPT / "distributed/device_communicators/tp4_hierar.py")
     shutil.copy2(COMM_DIR / "tp2_nvlink.py", OPT / "distributed/device_communicators/tp2_nvlink.py")
-    print("  copied skinny_gemm.py (pdl safe), e4m3.py, tp4_hierar.py (v3), tp2_nvlink.py (v1)")
+    HAS_PCIE_COMM = (COMM_DIR / "pcie_comm.py").exists()
+    if HAS_PCIE_COMM:
+        shutil.copy2(COMM_DIR / "pcie_comm.py", OPT / "distributed/device_communicators/pcie_comm.py")
+        print("  copied skinny_gemm.py (pdl safe), e4m3.py, tp4_hierar.py (v3), tp2_nvlink.py (v1), pcie_comm.py (v1)")
+    else:
+        print("  copied skinny_gemm.py (pdl safe), e4m3.py, tp4_hierar.py (v3), tp2_nvlink.py (v1)")
 else:
-    print("  copied skinny_gemm.py (pdl safe), e4m3.py (skipped NVLink-pair collectives: --comm-dir not provided/found)")
+    HAS_PCIE_COMM = False
+    print("  copied skinny_gemm.py (pdl safe), e4m3.py (skipped custom collectives: --comm-dir not provided/found)")
 
 # 2. VLLM_SCONV_TAIL=1 (sconv_swa_attn.py, inkling2/nvidia/ops/sconv.py, inkling/nvidia/ops/sconv.py)
 p = OPT / "models/inkling/nvidia/sconv_swa_attn.py"
@@ -596,7 +602,7 @@ must_replace(
     "model.py in-place softcap",
 )
 
-# 10. VLLM_TP4_HIERAR=1 & VLLM_TP2_NVLINK=1 hooks in cuda_communicator.py (only when --comm-dir is present)
+# 10. VLLM_TP4_HIERAR=1, VLLM_TP2_NVLINK=1, and VLLM_PCIE_COMM=1 hooks in cuda_communicator.py
 if HAS_COMM:
     p = OPT / "distributed/device_communicators/cuda_communicator.py"
     must_replace(
@@ -604,26 +610,36 @@ if HAS_COMM:
         "        logger.info_once(\n            \"Using %s all-reduce backends",
         """        self.tp4_hier = None
         self.tp2_nvl = None
+        self.pcie_ce = None
         import os as _os_tp4
-        if (
-            self.world_size == 4
-            and _os_tp4.environ.get("VLLM_TP4_HIERAR", "0") == "1"
-            and (self.unique_name or "").startswith("tp")
-        ):
-            from .tp4_hierar import TP4HierAllReduce
-            self.tp4_hier = TP4HierAllReduce(self.cpu_group, self.rank, self.device)
-            enabled_ar_backends.insert(0, "TP4_HIERAR")
-        elif (
-            self.world_size == 2
-            and _os_tp4.environ.get("VLLM_TP2_NVLINK", "0") == "1"
-            and (self.unique_name or "").startswith("tp")
-        ):
-            from .tp2_nvlink import TP2NVLinkComm
-            self.tp2_nvl = TP2NVLinkComm(self.cpu_group, self.rank, self.device)
-            enabled_ar_backends.insert(0, "TP2_NVLINK")
+        if (self.unique_name or "").startswith("tp"):
+            if _os_tp4.environ.get("VLLM_PCIE_COMM", "0") == "1" and 2 <= self.world_size <= 8:
+                from .pcie_comm import PCIeCEComm
+                self.pcie_ce = PCIeCEComm(self.cpu_group, self.rank, self.world_size, self.device)
+                enabled_ar_backends.insert(0, f"TP{self.world_size}_PCIE_CE")
+            elif self.world_size == 4 and _os_tp4.environ.get("VLLM_TP4_HIERAR", "0") == "1":
+                from .tp4_hierar import TP4HierAllReduce
+                _h4 = TP4HierAllReduce(self.cpu_group, self.rank, self.device)
+                if _h4.has_pair_p2p:
+                    self.tp4_hier = _h4
+                    enabled_ar_backends.insert(0, "TP4_HIERAR")
+                elif _os_tp4.environ.get("VLLM_PCIE_FALLBACK", "1") == "1":
+                    from .pcie_comm import PCIeCEComm
+                    self.pcie_ce = PCIeCEComm(self.cpu_group, self.rank, self.world_size, self.device)
+                    enabled_ar_backends.insert(0, "TP4_PCIE_CE")
+            elif self.world_size == 2 and _os_tp4.environ.get("VLLM_TP2_NVLINK", "0") == "1":
+                from .tp2_nvlink import TP2NVLinkComm
+                _h2 = TP2NVLinkComm(self.cpu_group, self.rank, self.device)
+                if _h2.has_p2p:
+                    self.tp2_nvl = _h2
+                    enabled_ar_backends.insert(0, "TP2_NVLINK")
+                elif _os_tp4.environ.get("VLLM_PCIE_FALLBACK", "1") == "1":
+                    from .pcie_comm import PCIeCEComm
+                    self.pcie_ce = PCIeCEComm(self.cpu_group, self.rank, self.world_size, self.device)
+                    enabled_ar_backends.insert(0, "TP2_PCIE_CE")
         logger.info_once(
             "Using %s all-reduce backends""",
-        "cuda_communicator tp4_hier & tp2_nvl init",
+        "cuda_communicator tp4_hier, tp2_nvl & pcie_ce init",
     )
     must_replace(
         p,
@@ -634,31 +650,28 @@ if HAS_COMM:
             return tp4_h.all_reduce(input_)
         tp2_n = getattr(self, "tp2_nvl", None)
         if tp2_n is not None and tp2_n.eligible_ar(input_):
-            return tp2_n.all_reduce(input_)""",
-        "cuda_communicator tp4_hier & tp2_nvl all_reduce",
+            return tp2_n.all_reduce(input_)
+        pcie_c = getattr(self, "pcie_ce", None)
+        if pcie_c is not None and pcie_c.eligible_ar(input_):
+            return pcie_c.all_reduce(input_)""",
+        "cuda_communicator tp4_hier, tp2_nvl & pcie_ce all_reduce",
     )
     must_replace(
         p,
         "        if dim == 0 and should_nccl_symm_mem_ag_rs():",
-        """        tp4_h = getattr(self, "tp4_hier", None)
-        if tp4_h is not None and tp4_h.eligible_ag(input_.contiguous()):
-            inp_c = input_.contiguous()
-            isz = inp_c.size()
-            d = dim if dim >= 0 else dim + inp_c.ndim
-            out = tp4_h.all_gather(inp_c).movedim(0, d)
-            return out.reshape(isz[:d] + (self.world_size * isz[d],) + isz[d + 1:])
-        tp2_n = getattr(self, "tp2_nvl", None)
-        if tp2_n is not None and tp2_n.eligible_ag(input_.contiguous()):
-            inp_c = input_.contiguous()
-            isz = inp_c.size()
-            d = dim if dim >= 0 else dim + inp_c.ndim
-            out = tp2_n.all_gather(inp_c).movedim(0, d)
-            return out.reshape(isz[:d] + (self.world_size * isz[d],) + isz[d + 1:])
+        """        for _attr in ("tp4_hier", "tp2_nvl", "pcie_ce"):
+            _comm = getattr(self, _attr, None)
+            if _comm is not None and _comm.eligible_ag(input_.contiguous()):
+                inp_c = input_.contiguous()
+                isz = inp_c.size()
+                d = dim if dim >= 0 else dim + inp_c.ndim
+                out = _comm.all_gather(inp_c).movedim(0, d)
+                return out.reshape(isz[:d] + (self.world_size * isz[d],) + isz[d + 1:])
         if dim == 0 and should_nccl_symm_mem_ag_rs():""",
-        "cuda_communicator tp4_hier & tp2_nvl all_gather",
+        "cuda_communicator tp4_hier, tp2_nvl & pcie_ce all_gather",
     )
 else:
-    print("  skipped [cuda_communicator NVLink-pair hooks] (no --comm-dir)")
+    print("  skipped [cuda_communicator custom collective hooks] (no --comm-dir)")
 
 # 10b. VLLM_SM86_GEMV=1 selective SM86 Low-M BF16 GEMV in ops/gemv.py
 p_gemv = OPT / "models/inkling2/nvidia/ops/gemv.py"
@@ -951,6 +964,8 @@ if HAS_COMM:
         "distributed/device_communicators/tp2_nvlink.py",
         "distributed/device_communicators/cuda_communicator.py",
     ])
+    if HAS_PCIE_COMM:
+        check_files.append("distributed/device_communicators/pcie_comm.py")
 for rel in check_files:
     py_compile.compile(str(OPT / rel), doraise=True)
 print(f"ALL {len(check_files)} OVERLAY FILES COMPILED CLEANLY!")
