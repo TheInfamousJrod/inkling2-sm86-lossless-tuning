@@ -113,6 +113,23 @@ Edit and run `examples/launch-tp4-3090-nvlink-pairs.sh` (TP4, 1M ctx) or `exampl
 
 ---
 
+## Verified LocalMaxxing Results, Optional DFlash2 Add-On & Apache 2.0 Variants
+
+### Full LocalMaxxing Verified Suite (Stock `thinkingmachines/Inkling-2-Mini` NVFP4, 330 W, < 76 C Guard)
+- **Verified Speed Tests (`temp=0`, `verifiedRun: true`, `APPROVED`):**
+  - **4x RTX 3090 (TP4, 1M ctx):** Built-in DSpark **327.9 tok/s** (`reasoning-v1`, `cmx13k7dp02tdnw01l44yoi88`) and **353.4 tok/s** (`code-v1`, `cmx13klw902tgnw01om2lpkek`).
+  - **2x RTX 3090 (TP2, 262K ctx):** Built-in DSpark **222.6 tok/s** (`reasoning-v1`, `cmx13l8s802tlnw01v5kmc9yk`) and **228.7 tok/s** (`code-v1`, `cmx13lq7t02tonw01b1628bdu`).
+- **KV-Cache Sweeps & Inference Matrices (`APPROVED`):** 4x 3090 16K to 900K (237.9 to 117.9 tok/s, 18-cell matrix `cmx14dcjp002srr0179zs2yik`: 10,625 tok/s 16K prefill, 458.5 tok/s c4 decode); 2x 3090 16K to 200K (175.2 to 121.8 tok/s, 12-cell matrix `cmx14m081000flu01e6691e2f`).
+- **Quality & Agentic Evals on 4x RTX 3090 (`APPROVED`):** HumanEval+ **90.24%** (148/164), MBPP+ **81.97%** (355/378), ARC-Challenge **96.46%** (654/678), GSM8K **96.05%** (292/304), HellaSwag **75.74%** (843/1,113), CRUD-Bench **95.00%** (38/40 across 100% coverage), Terminal-Bench 2.1 **23.53%** (4/17 across 2 capped shards).
+
+### Optional External Drafter Companion Repo: [`TheInfamousJrod/inkling2-dflash2-vllm`](https://github.com/TheInfamousJrod/inkling2-dflash2-vllm)
+Because [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache 2.0) requires downloading a separate **0.99 GB BF16** draft checkpoint and relies on 4 universal upstream vLLM bugfixes (not specific to SM86), it lives in its own companion repository and composes cleanly on top of this overlay:
+- **4x RTX 3090 + DFlash2 (`k=7, win=2048`):** **402.1 tok/s** verified `reasoning-v1` (**+22.6%**, `cmx222hl2010ymi01bwkbljs3`; 413.0 warm / 429.9 default) and **363.3 tok/s** verified `code-v1` (**+2.8%**, `cmx222ret0111mi011t1vfqmw`; 381.2 warm / 422.0 default), **506.5 tok/s** at `c=2`, and **1.51M** net BF16 KV cache tokens (up from 1.33M).
+- **2x RTX 3090 + DFlash2 (`k=7, win=2048`):** **342.9 tok/s** verified `reasoning-v1` (**+54.0%**, `cmx24gbgw000kmr01msq3270c`) and **278.7 tok/s** verified `code-v1` (**+21.9%**, `cmx24gohu000nmr01jjydofmo`; 329.4 warm), **388.4 tok/s** at `c=4`, and **387K** net BF16 KV cache tokens (up from 360K).
+- **Tested Apache 2.0 Anti-Overthinking Fine-Tunes (paired on 4x 3090 + DFlash2, local-only):** [`nokeepai/Inkling-2-Mini-Prime`](https://huggingface.co/nokeepai/Inkling-2-Mini-Prime) and [`nokeepai/Inkling-2-Mini-Unbound`](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound) (v3) cut generated tokens by **51% to 63%**, raised DFlash2 acceptance to **4.37 to 5.19 tok/pass**, sped up wall-clock task completion by **1.73x to 2.16x**, and **improved** GSM8K (96.04% -> **97.03%**) and HumanEval+ (89.66% -> **92.24%** Prime / **91.38%** Unbound) while holding 8/8 native tool calling, 2/2 64K/128K needle recall, and 7/8 CRUD-Bench. See [`inkling2-dflash2-vllm`](https://github.com/TheInfamousJrod/inkling2-dflash2-vllm) for the full Pareto table including `autotrust/inkling-2-mini-concise` and `harness-hub/Inkling-2-Mini-pi-adapted-preview` LoRA.
+
+---
+
 ## Maintenance Notes
 - **When upgrading vLLM:** Re-run `build_lossless_overlay.py` against the new base overlay. Every patch uses exact fail-fast assertions (`must_replace`), immediately flagging anything upstream vLLM has merged or refactored.
 - **When switching to another model (Llama / Qwen / DeepSeek):** Keep `vllm-nvlink-pair-comm` (`VLLM_TP4_HIERAR=1` / `VLLM_TP2_NVLINK=1`), host tuning (`cpu-performance`, `iommu=pt`), and `ampere_vf_tune.sh`; drop the `Inkling-2`-specific env vars (`VLLM_SCONV_TAIL`, `VLLM_MARKOV_FUSED`, `INKLING2_FAR_ATTN`, `VLLM_HUMMING_SM86_TUNE`, etc.).
