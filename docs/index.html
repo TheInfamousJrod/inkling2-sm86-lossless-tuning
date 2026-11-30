@@ -674,8 +674,8 @@
     </p>
     <div class="hero-meta">
       <span><strong>Platform:</strong> ASUS Pro WS WRX80E-SAGE · Threadripper PRO 3955WX · 256 GB ECC</span>
-      <span><strong>4&times; 3090 (TP4):</strong> 2&times; NVLink4 pairs · 1M ctx (1.51M BF16 KV) · DFlash2 k=7</span>
-      <span><strong>2&times; 3090 (TP2):</strong> 1&times; NVLink4 pair · 262K ctx (387K BF16 KV) · DFlash2 k=7</span>
+      <span><strong>4&times; 3090 (TP4):</strong> 2&times; NVLink4 pairs · 1M ctx (1.51M BF16 KV) · 330 W · DFlash2 k=7</span>
+      <span><strong>2&times; 3090 (TP2):</strong> 1&times; NVLink4 pair · 262K ctx (387K BF16 KV) · 330 W · DFlash2 k=7</span>
       <span><strong>Models:</strong> thinkingmachines/Inkling-2-Mini + incoai/Inkling-2-Mini-DFlash2 &amp; Prime</span>
     </div>
 
@@ -720,10 +720,10 @@
         <div class="kpi-sub">Prime + DFlash2: -55% to -79% agent tokens, 1.95&times; to 2.51&times; faster, 8/8 tools</div>
       </div>
       <div class="kpi-card" style="--accent:#f59e0b;">
-        <div class="kpi-label">Verified Thermals &amp; Power</div>
-        <div class="kpi-val">49 to 69 &deg;C</div>
-        <div class="kpi-delta amber">300 W Eco-Turbo / &lt; 76 &deg;C LMX Guard</div>
-        <div class="kpi-sub">TP4 DFlash2: 49 &deg;C peak reasoning, 69 &deg;C 18-cell matrix · Zero thermal throttling</div>
+        <div class="kpi-label">Final Production Power &amp; Thermals</div>
+        <div class="kpi-val">330 W / 330 W</div>
+        <div class="kpi-delta amber">49 to 69 &deg;C TP4 · 53 to 76 &deg;C TP2</div>
+        <div class="kpi-sub">All 6 RTX 3090s at 330 W for DFlash2 + Prime production &amp; LMX runs (&lt; 76 &deg;C guard)</div>
       </div>
     </div>
   </div>
@@ -851,6 +851,129 @@
           <span class="pill blue">387K Net BF16 KV (TP2, +27K)</span>
           <span class="pill violet">Bit-Exact 958-Tok Tool Calls</span>
         </div>
+      </div>
+    </div>
+
+    <!-- PURE DECODE SPEED ACROSS CONTEXT SIZES (0K -> 900K TP4 / 0K -> 200K TP2) -->
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="chart-card">
+        <div class="chart-title">4&times; RTX 3090 (TP4, 330 W): Pure Single-Stream Decode by Context Size (tok/s)</div>
+        <div class="chart-sub">Headline <code>0K</code> (425.3 tok/s) through <code>900K</code> context (LocalMaxxing KV-cache sweep, temp=0). Vanilla pre-opt baseline: 241.2 (1K) &rarr; 142.7 (1M).</div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Before: Built-In DSpark (330 W)</span>
+          <span class="legend-item"><span class="swatch" style="background:#059669;"></span>After: Final DFlash2 (330 W)</span>
+        </div>
+        <svg class="chart num" viewBox="0 0 560 280" role="img" aria-label="4x RTX 3090 pure decode speed by context size 0K to 900K">
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="42" y1="232.0" x2="545" y2="232.0" stroke="#cbd5e1"/>
+            <line x1="42" y1="186.8" x2="545" y2="186.8" stroke-dasharray="3,3"/>
+            <line x1="42" y1="141.6" x2="545" y2="141.6" stroke-dasharray="3,3"/>
+            <line x1="42" y1="96.3" x2="545" y2="96.3" stroke-dasharray="3,3"/>
+            <line x1="42" y1="51.1" x2="545" y2="51.1" stroke-dasharray="3,3"/>
+          </g>
+          <g fill="#64748b" font-size="10.5" text-anchor="end">
+            <text x="36" y="235.5">0</text>
+            <text x="36" y="190.3">100</text>
+            <text x="36" y="145.1">200</text>
+            <text x="36" y="99.8">300</text>
+            <text x="36" y="54.6">400</text>
+          </g>
+          <rect x="54" y="83.7" width="22" height="148.3" rx="3" fill="#94a3b8"/>
+          <text x="65" y="79.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">328</text>
+          <rect x="79" y="39.7" width="22" height="192.3" rx="3" fill="#059669"/>
+          <text x="90" y="35.7" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">425</text>
+          <text x="77.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">0K</text>
+          <text x="77.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+30%</text>
+          <rect x="124" y="124.4" width="22" height="107.6" rx="3" fill="#94a3b8"/>
+          <text x="135" y="120.4" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">238</text>
+          <rect x="149" y="106.3" width="22" height="125.7" rx="3" fill="#059669"/>
+          <text x="160" y="102.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">278</text>
+          <text x="147.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">16K</text>
+          <text x="147.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+17%</text>
+          <rect x="194" y="146.9" width="22" height="85.1" rx="3" fill="#94a3b8"/>
+          <text x="205" y="142.9" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">188</text>
+          <rect x="219" y="120.4" width="22" height="111.6" rx="3" fill="#059669"/>
+          <text x="230" y="116.4" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">247</text>
+          <text x="217.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">65K</text>
+          <text x="217.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+31%</text>
+          <rect x="264" y="135.3" width="22" height="96.7" rx="3" fill="#94a3b8"/>
+          <text x="275" y="131.3" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">214</text>
+          <rect x="289" y="110.3" width="22" height="121.7" rx="3" fill="#059669"/>
+          <text x="300" y="106.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">269</text>
+          <text x="287.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">131K</text>
+          <text x="287.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+26%</text>
+          <rect x="334" y="158.1" width="22" height="73.9" rx="3" fill="#94a3b8"/>
+          <text x="345" y="154.1" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">163</text>
+          <rect x="359" y="131.2" width="22" height="100.8" rx="3" fill="#059669"/>
+          <text x="370" y="127.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">223</text>
+          <text x="357.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">262K</text>
+          <text x="357.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+36%</text>
+          <rect x="404" y="168.9" width="22" height="63.1" rx="3" fill="#94a3b8"/>
+          <text x="415" y="164.9" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">140</text>
+          <rect x="429" y="151.2" width="22" height="80.8" rx="3" fill="#059669"/>
+          <text x="440" y="147.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">179</text>
+          <text x="427.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">524K</text>
+          <text x="427.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+28%</text>
+          <rect x="474" y="178.7" width="22" height="53.3" rx="3" fill="#94a3b8"/>
+          <text x="485" y="174.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">118</text>
+          <rect x="499" y="161.2" width="22" height="70.8" rx="3" fill="#059669"/>
+          <text x="510" y="157.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">157</text>
+          <text x="497.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">900K</text>
+          <text x="497.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+33%</text>
+        </svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">2&times; RTX 3090 (TP2, 330 W): Pure Single-Stream Decode by Context Size (tok/s)</div>
+        <div class="chart-sub">Headline <code>0K</code> (342.9 tok/s) through <code>200K</code> context (LocalMaxxing KV-cache sweep, temp=0). Vanilla pre-opt baseline: 217.7 (1K) &rarr; 154.6 (240K).</div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Before: Built-In DSpark (330 W)</span>
+          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>After: Final DFlash2 (330 W)</span>
+        </div>
+        <svg class="chart num" viewBox="0 0 560 280" role="img" aria-label="2x RTX 3090 pure decode speed by context size 0K to 200K">
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="42" y1="232.0" x2="545" y2="232.0" stroke="#cbd5e1"/>
+            <line x1="42" y1="177.3" x2="545" y2="177.3" stroke-dasharray="3,3"/>
+            <line x1="42" y1="122.5" x2="545" y2="122.5" stroke-dasharray="3,3"/>
+            <line x1="42" y1="67.8" x2="545" y2="67.8" stroke-dasharray="3,3"/>
+          </g>
+          <g fill="#64748b" font-size="10.5" text-anchor="end">
+            <text x="36" y="235.5">0</text>
+            <text x="36" y="180.8">100</text>
+            <text x="36" y="126.0">200</text>
+            <text x="36" y="71.3">300</text>
+          </g>
+          <rect x="66" y="110.2" width="30" height="121.8" rx="3" fill="#94a3b8"/>
+          <text x="81" y="106.2" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">223</text>
+          <rect x="100" y="44.3" width="30" height="187.7" rx="3" fill="#2563eb"/>
+          <text x="115" y="40.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">343</text>
+          <text x="98" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">0K</text>
+          <text x="98" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+54%</text>
+          <rect x="162" y="136.1" width="30" height="95.9" rx="3" fill="#94a3b8"/>
+          <text x="177" y="132.1" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">175</text>
+          <rect x="196" y="106.9" width="30" height="125.1" rx="3" fill="#2563eb"/>
+          <text x="211" y="102.9" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">228</text>
+          <text x="194" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">16K</text>
+          <text x="194" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+30%</text>
+          <rect x="258" y="137.5" width="30" height="94.5" rx="3" fill="#94a3b8"/>
+          <text x="273" y="133.5" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">173</text>
+          <rect x="292" y="126.3" width="30" height="105.7" rx="3" fill="#2563eb"/>
+          <text x="307" y="122.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">193</text>
+          <text x="290" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">65K</text>
+          <text x="290" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+12%</text>
+          <rect x="354" y="164.3" width="30" height="67.7" rx="3" fill="#94a3b8"/>
+          <text x="369" y="160.3" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">124</text>
+          <rect x="388" y="139.9" width="30" height="92.1" rx="3" fill="#2563eb"/>
+          <text x="403" y="135.9" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">168</text>
+          <text x="386" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">131K</text>
+          <text x="386" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+36%</text>
+          <rect x="450" y="165.3" width="30" height="66.7" rx="3" fill="#94a3b8"/>
+          <text x="465" y="161.3" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">122</text>
+          <rect x="484" y="138.3" width="30" height="93.7" rx="3" fill="#2563eb"/>
+          <text x="499" y="134.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">171</text>
+          <text x="482" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">200K</text>
+          <text x="482" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+41%</text>
+        </svg>
       </div>
     </div>
 
@@ -1357,9 +1480,12 @@
   <!-- SECTION 3: DETAILED COMPARISON TABLES -->
   <section id="tables">
     <div class="sec-head">
-      <h2><span class="sec-num">04</span>Complete Baseline &rarr; Final Production Metrics</h2>
-      <span class="pill slate">Full vllm-honest-bench Telemetry</span>
+      <h2><span class="sec-num">04</span>Complete Baseline &rarr; Final Production Metrics (330 W DFlash2 &amp; DSpark Audit)</h2>
+      <span class="pill slate">330 W Final Production + Full Audit Telemetry</span>
     </div>
+    <p class="sec-desc">
+      Both production slots (<strong>4&times; RTX 3090 TP4</strong> and <strong>2&times; RTX 3090 TP2</strong>) run at <strong>330 W</strong> with <code>DFlash2</code> (+ <code>Prime</code> in daily production). The middle column preserves the earlier <code>300 W</code> / <code>280 W</code> built-in DSpark audit runs linked in the raw HTML receipts below.
+    </p>
 
     <div class="grid-2">
       <!-- MAIN TABLE -->
@@ -1368,36 +1494,30 @@
           <thead>
             <tr>
               <th>4&times; RTX 3090 (TP4 · 1M Context)</th>
-              <th class="r">Baseline v2</th>
-              <th class="r">Final 300 W</th>
-              <th class="r">Delta</th>
+              <th class="r">Baseline (280 W)</th>
+              <th class="r">DSpark (300 W)</th>
+              <th class="r">Final DFlash2 (330 W)</th>
             </tr>
           </thead>
           <tbody>
             <tr class="subhead-row"><td colspan="4">Decode, Step Time &amp; Multi-Stream</td></tr>
-            <tr class="highlight-row"><td>1k&times;1 Decode / Stream</td><td class="r">241.2 tok/s</td><td class="r">327.9 tok/s</td><td class="r"><span class="pill green">+35.9%</span></td></tr>
-            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">14.12 / 4.15 ms</td><td class="r">11.28 / 3.05 ms</td><td class="r"><span class="pill green">-20.1%</span></td></tr>
-            <tr><td>1k&times;1 Output (End-to-End)</td><td class="r">227.7 tok/s</td><td class="r">312.8 tok/s</td><td class="r"><span class="pill green">+37.4%</span></td></tr>
-            <tr><td>Code Gen Archetype</td><td class="r">232.8 (13.88 ms)</td><td class="r">295.1 (11.16 ms)</td><td class="r"><span class="pill green">+26.8%</span></td></tr>
-            <tr><td>Technical / Prose Archetype</td><td class="r">168.3 / 136.0</td><td class="r">200.2 / 171.1</td><td class="r"><span class="pill green">+19% / +26%</span></td></tr>
-            <tr><td>1k&times;2 Output Aggregate</td><td class="r">363.6 tok/s</td><td class="r">441.4 tok/s</td><td class="r"><span class="pill green">+21.4%</span></td></tr>
-            <tr class="highlight-row"><td>1k&times;4 Output Aggregate</td><td class="r">412.0 (28.41 ms)</td><td class="r">527.6 (19.64 ms)</td><td class="r"><span class="pill green">+28.1%</span></td></tr>
-            <tr><td>16k&times;1 Output / Decode</td><td class="r">122.1 / 227.4</td><td class="r">186.4 / 279.6</td><td class="r"><span class="pill green">+52.7% out</span></td></tr>
-            <tr><td>Warm 2-Stream (66K Ctx)</td><td class="r">26.3 agg (86.7/str)</td><td class="r">87.0 agg (175.1/str)</td><td class="r"><span class="pill green">3.31&times;</span></td></tr>
-            <tr class="subhead-row"><td colspan="4">Prefill &amp; Long-Context Scaling (Cold TTFT / tok/s / Dec)</td></tr>
-            <tr><td>10K Chat TTFT / Prefill</td><td class="r">1.75 s / 5,224</td><td class="r">0.79 s / 10,531</td><td class="r"><span class="pill green">2.02&times;</span></td></tr>
-            <tr><td>16K Prefill / Decode</td><td class="r">5,194 / 298.9</td><td class="r">10,903 / 358.9</td><td class="r"><span class="pill green">2.10&times; pre</span></td></tr>
-            <tr><td>64K Prefill / Decode</td><td class="r">4,879 / 276.9</td><td class="r">10,417 / 297.4</td><td class="r"><span class="pill green">2.14&times; pre</span></td></tr>
-            <tr><td>128K Prefill / Decode</td><td class="r">4,489 / 299.9</td><td class="r">9,419 / 311.5</td><td class="r"><span class="pill green">2.10&times; pre</span></td></tr>
-            <tr><td>256K Prefill / Decode</td><td class="r">3,822 / 206.5</td><td class="r">8,076 / 283.8</td><td class="r"><span class="pill green">2.11&times; pre</span></td></tr>
-            <tr><td>512K Prefill (TTFT)</td><td class="r">2,911 (181.9 s)</td><td class="r">6,196 (85.1 s)</td><td class="r"><span class="pill green">2.13&times; pre</span></td></tr>
-            <tr class="highlight-row"><td>1,008K (1M) Prefill / TTFT</td><td class="r">1,997 (521.4 s)</td><td class="r">4,243 (245.2 s)</td><td class="r"><span class="pill green">2.12&times; (-4.6m)</span></td></tr>
-            <tr><td>1,008K (1M) Decode</td><td class="r">142.7 tok/s</td><td class="r">163.2 tok/s</td><td class="r"><span class="pill green">+14.4%</span></td></tr>
-            <tr class="subhead-row"><td colspan="4">Capacity, Quality &amp; Hardware Telemetry</td></tr>
-            <tr><td>GPU KV Cache Capacity</td><td class="r">1,084,001 tok</td><td class="r">1,327,302 tok</td><td class="r"><span class="pill blue">+22.4%</span></td></tr>
-            <tr><td>Cold / Warm Recall Matrix</td><td class="r">39/42 c, 42/42 w</td><td class="r">42/42 c, 42/42 w</td><td class="r"><span class="pill green">100%</span></td></tr>
-            <tr><td>MMLU-1140 / GSM8K</td><td class="r">80.09% / 97.5%</td><td class="r">79.91% / 99.0%</td><td class="r"><span class="pill green">Lossless</span></td></tr>
-            <tr><td>GPU Busy Power / Max Temp</td><td class="r">1,048 W / 66 &deg;C</td><td class="r">1,070 W / 66 &deg;C</td><td class="r"><span class="pill amber">+22 W / 0 &deg;C</span></td></tr>
+            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">241.2 tok/s</td><td class="r">327.9 tok/s</td><td class="r"><strong>425.3 tok/s</strong> <span class="pill green">+76.3%</span></td></tr>
+            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">232.8 tok/s</td><td class="r">353.4 tok/s</td><td class="r"><strong>363.3 tok/s</strong> <em>(381 warm)</em></td></tr>
+            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">14.12 / 4.15 ms</td><td class="r">11.28 / 3.05 ms</td><td class="r">104.9 ms TTFT</td></tr>
+            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">412.0 tok/s</td><td class="r">458.5 / 527.6*</td><td class="r"><strong>494.8 tok/s</strong> (0K matrix)</td></tr>
+            <tr><td>Warm 2-Stream (66K Ctx)</td><td class="r">26.3 agg</td><td class="r">87.0 agg (3.31&times;)</td><td class="r">416.0 (c=4 @ 128K)</td></tr>
+            <tr class="subhead-row"><td colspan="4">Pure Decode Scaling by Context Size (0K &rarr; 900K / 1M)</td></tr>
+            <tr><td>16K Context Decode</td><td class="r">298.9 (audit)</td><td class="r">237.9 (LMX KV)</td><td class="r"><strong>277.9 tok/s</strong> (+16.8%)</td></tr>
+            <tr><td>65K Context Decode</td><td class="r">276.9 (audit)</td><td class="r">188.1 (LMX KV)</td><td class="r"><strong>246.8 tok/s</strong> (+31.2%)</td></tr>
+            <tr><td>131K Context Decode</td><td class="r">299.9 (audit)</td><td class="r">213.8 (LMX KV)</td><td class="r"><strong>269.2 tok/s</strong> (+25.9%)</td></tr>
+            <tr><td>262K Context Decode</td><td class="r">206.5 (audit)</td><td class="r">163.4 (LMX KV)</td><td class="r"><strong>223.0 tok/s</strong> (+36.5%)</td></tr>
+            <tr><td>524K Context Decode</td><td class="r">233.2 (audit)</td><td class="r">139.6 (LMX KV)</td><td class="r"><strong>178.6 tok/s</strong> (+27.9%)</td></tr>
+            <tr class="highlight-row"><td>900K / 1M Context Decode</td><td class="r">142.7 (1M)</td><td class="r">117.9 (900K)</td><td class="r"><strong>156.6 tok/s</strong> (+32.8%)</td></tr>
+            <tr class="subhead-row"><td colspan="4">Prefill, Capacity, Quality &amp; Power</td></tr>
+            <tr><td>16K / 1M Cold Prefill</td><td class="r">5,194 / 1,997</td><td class="r">10,903 / 4,243</td><td class="r"><strong>10,623 tok/s</strong> (16K matrix)</td></tr>
+            <tr class="highlight-row"><td>GPU BF16 KV Cache Capacity</td><td class="r">1,084,001 tok</td><td class="r">1,327,302 tok</td><td class="r"><strong>1,510,073 tok</strong> (+39.3%)</td></tr>
+            <tr><td>Recall / MMLU / GSM8K</td><td class="r">39/42 · 80.1%</td><td class="r">42/42 · 79.9% / 99%</td><td class="r"><strong>96.05% (97.03% Prime)</strong></td></tr>
+            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">280 W / 66 &deg;C</td><td class="r">300 W / 66 &deg;C</td><td class="r"><strong>330 W / 49 to 69 &deg;C</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -1408,39 +1528,35 @@
           <thead>
             <tr>
               <th>2&times; RTX 3090 (TP2 · 262K Context)</th>
-              <th class="r">Baseline v2</th>
-              <th class="r">Final 280 W</th>
-              <th class="r">Delta</th>
+              <th class="r">Baseline (250 W)</th>
+              <th class="r">DSpark (280 W)</th>
+              <th class="r">Final DFlash2 (330 W)</th>
             </tr>
           </thead>
           <tbody>
             <tr class="subhead-row"><td colspan="4">Decode, Step Time &amp; Multi-Stream</td></tr>
-            <tr class="highlight-row"><td>1k&times;1 Decode / Stream</td><td class="r">217.7 tok/s</td><td class="r">242.9 tok/s</td><td class="r"><span class="pill blue">+11.6%</span></td></tr>
-            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">15.64 / 4.59 ms</td><td class="r">13.84 / 4.12 ms</td><td class="r"><span class="pill blue">-11.5%</span></td></tr>
-            <tr><td>1k&times;1 Output (End-to-End)</td><td class="r">209.0 tok/s</td><td class="r">233.4 tok/s</td><td class="r"><span class="pill blue">+11.7%</span></td></tr>
-            <tr><td>Code Gen Archetype</td><td class="r">228.7 (15.28 ms)</td><td class="r">239.6 (13.60 ms)</td><td class="r"><span class="pill blue">-11.0% step</span></td></tr>
-            <tr><td>Technical / Prose Archetype</td><td class="r">153.9 / 123.2</td><td class="r">163.8 / 148.0</td><td class="r"><span class="pill blue">+6% / +20%</span></td></tr>
-            <tr><td>1k&times;2 Output Aggregate</td><td class="r">339.8 (20.12 ms)</td><td class="r">364.7 (18.28 ms)</td><td class="r"><span class="pill blue">+7.3%</span></td></tr>
-            <tr><td>1k&times;4 Output Aggregate</td><td class="r">444.9 (25.81 ms)</td><td class="r">437.3 (25.13 ms)</td><td class="r"><span class="pill slate">-2.6% step</span></td></tr>
-            <tr><td>16k&times;1 Output / Decode</td><td class="r">131.5 / 202.5</td><td class="r">159.5 / 236.8</td><td class="r"><span class="pill blue">+21.3% out</span></td></tr>
-            <tr><td>Warm 2-Stream (65K Ctx)</td><td class="r">55.4 agg (112.6/str)</td><td class="r">71.9 agg (130.6/str)</td><td class="r"><span class="pill blue">+29.8%</span></td></tr>
-            <tr class="subhead-row"><td colspan="4">Prefill &amp; Long-Context Scaling (Cold TTFT / tok/s / Dec)</td></tr>
-            <tr><td>10K Chat TTFT / Prefill</td><td class="r">1.15 s / 7,713</td><td class="r">0.96 s / 9,672</td><td class="r"><span class="pill blue">+25.4%</span></td></tr>
-            <tr class="highlight-row"><td>16K Prefill / Decode</td><td class="r">7,368 / 222.9</td><td class="r">9,655 / 275.6</td><td class="r"><span class="pill blue">+31.0% pre</span></td></tr>
-            <tr><td>32K Prefill / Decode</td><td class="r">6,953 / 216.6</td><td class="r">9,316 / 240.2</td><td class="r"><span class="pill blue">+34.0% pre</span></td></tr>
-            <tr><td>64K Prefill / Decode</td><td class="r">6,352 / 234.4</td><td class="r">7,087 / 284.0</td><td class="r"><span class="pill blue">+21.2% dec</span></td></tr>
-            <tr><td>128K Prefill / Decode</td><td class="r">5,202 / 203.0</td><td class="r">7,296 / 261.7</td><td class="r"><span class="pill blue">+40.3% pre</span></td></tr>
-            <tr class="highlight-row"><td>240K Prefill / TTFT</td><td class="r">3,948 (62.9 s)</td><td class="r">5,808 (42.6 s)</td><td class="r"><span class="pill blue">+47.1% (-20s)</span></td></tr>
-            <tr class="highlight-row"><td>240K Decode</td><td class="r">154.6 tok/s</td><td class="r">212.7 tok/s</td><td class="r"><span class="pill blue">+37.6%</span></td></tr>
-            <tr class="subhead-row"><td colspan="4">Capacity, Quality &amp; Hardware Telemetry</td></tr>
-            <tr><td>GPU KV Cache Capacity</td><td class="r">272,336 tok</td><td class="r">359,582 tok</td><td class="r"><span class="pill blue">+32.0%</span></td></tr>
-            <tr><td>Recall Matrix / 44-Needle Grid</td><td class="r">36/36 · 44/44</td><td class="r">36/36 · 44/44</td><td class="r"><span class="pill green">100%</span></td></tr>
-            <tr><td>MMLU-1140 / GSM8K</td><td class="r">79.74% / 97.5%</td><td class="r">79.56% / 96.0%</td><td class="r"><span class="pill green">Lossless</span></td></tr>
-            <tr><td>GPU Busy Power / Max Temp</td><td class="r">493 W / 64 &deg;C</td><td class="r">550 W / 66 &deg;C</td><td class="r"><span class="pill amber">+57 W / +2 &deg;C</span></td></tr>
+            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">217.7 tok/s</td><td class="r">222.6 / 242.9*</td><td class="r"><strong>342.9 tok/s</strong> <span class="pill blue">+57.5%</span></td></tr>
+            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">228.7 tok/s</td><td class="r">228.7 / 239.6*</td><td class="r"><strong>314.5 tok/s</strong> <em>(329 warm)</em></td></tr>
+            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">15.64 / 4.59 ms</td><td class="r">13.84 / 4.12 ms</td><td class="r">100.5 ms TTFT</td></tr>
+            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">444.9 tok/s</td><td class="r">437.3 tok/s</td><td class="r"><strong>408.8 tok/s</strong> (0K matrix)</td></tr>
+            <tr><td>Warm 2-Stream / <code>c=4</code> Long Ctx</td><td class="r">55.4 agg (65K)</td><td class="r">71.9 agg (65K)</td><td class="r"><strong>320.4 tok/s</strong> (c=4 @ 64K)</td></tr>
+            <tr class="subhead-row"><td colspan="4">Pure Decode Scaling by Context Size (0K &rarr; 200K / 240K)</td></tr>
+            <tr><td>16K Context Decode</td><td class="r">222.9 (audit)</td><td class="r">175.2 (LMX KV)</td><td class="r"><strong>228.5 tok/s</strong> (+30.4%)</td></tr>
+            <tr><td>65K Context Decode</td><td class="r">234.4 (audit)</td><td class="r">172.6 (LMX KV)</td><td class="r"><strong>193.1 tok/s</strong> (+11.9%)</td></tr>
+            <tr><td>131K Context Decode</td><td class="r">203.0 (audit)</td><td class="r">123.6 (LMX KV)</td><td class="r"><strong>168.2 tok/s</strong> (+36.1%)</td></tr>
+            <tr class="highlight-row"><td>200K / 240K Context Decode</td><td class="r">154.6 (240K)</td><td class="r">121.8 (200K)</td><td class="r"><strong>171.2 tok/s</strong> (+40.6%)</td></tr>
+            <tr class="subhead-row"><td colspan="4">Prefill, Capacity, Quality &amp; Power</td></tr>
+            <tr><td>16K / 64K / 240K Cold Prefill</td><td class="r">7,368 / 6,352 / 3,948</td><td class="r">9,655 / 7,087 / 5,808</td><td class="r"><strong>8,449 tok/s</strong> (64K matrix)</td></tr>
+            <tr class="highlight-row"><td>GPU BF16 KV Cache Capacity</td><td class="r">272,336 tok</td><td class="r">359,582 tok</td><td class="r"><strong>387,141 tok</strong> (+42.2%)</td></tr>
+            <tr><td>Recall / 44-Needle / MMLU</td><td class="r">36/36 · 79.7%</td><td class="r">44/44 · 79.6%</td><td class="r"><strong>96.04% (97.03% Prime)</strong></td></tr>
+            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">250 W / 64 &deg;C</td><td class="r">280 W / 66 &deg;C</td><td class="r"><strong>330 W / 53 to 76 &deg;C</strong></td></tr>
           </tbody>
         </table>
       </div>
     </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+      *Note: Baseline and DSpark (300 W / 280 W) cells marked <em>(audit)</em> or <em>*</em> come from the Nov 27 SPEED-Bench / long-context needle harness; LocalMaxxing KV-cache cells <em>(LMX KV)</em> compare identical 330 W DSpark vs. 330 W DFlash2 on the exact same LocalMaxxing prompt &amp; context levels.
+    </p>
   </section>
 
   <!-- SECTION 4: THE 3.6 GB/s DISCOVERY & CUSTOM COLLECTIVES -->
