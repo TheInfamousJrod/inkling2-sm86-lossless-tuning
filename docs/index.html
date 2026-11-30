@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inkling-2-Mini on RTX 3090s: 425 tok/s DFlash2, Prime Pareto &amp; Multi-GPU Collectives Report</title>
+<title>Inkling-2-Mini on RTX 3090s: 442 tok/s DFlash2 Turbo, Prime Pareto &amp; Multi-GPU Collectives Report</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -668,14 +668,14 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-eyebrow">100% Weight-Lossless · Verified LocalMaxxing &amp; Production Benchmarks · Updated Nov 30, 2026</div>
-    <h1>Inkling-2-Mini on 6&times; RTX 3090: 425 tok/s TP4 &amp; 343 tok/s TP2 (DFlash2 + 1M Context)</h1>
+    <h1>Inkling-2-Mini on 6&times; RTX 3090: 442 tok/s TP4 &amp; 361 tok/s TP2 (DFlash2 Turbo + 1M Context)</h1>
     <p class="hero-sub">
-      Complete baseline-to-production engineering report covering our <strong>verified DFlash2 block-diffusion speculative decoding records</strong> (<code>425.3 tok/s</code> TP4, <code>342.9 tok/s</code> TP2, plus Apache 2.0 <code>Prime</code> / <code>Unbound</code> Pareto fine-tunes), pure user-space CUDA collectives for both <strong>NVLink-paired</strong> (<code>TP4-HIERAR v3</code>, <code>TP2-NVLink4 v1</code>) and <strong>zero-NVLink pure-PCIe</strong> (<code>PCIe-CE v1</code>) workstations, and NVLink-agnostic SM86 lossless tuning (<code>327.9 tok/s</code> built-in DSpark, <code>10.9k tok/s</code> prefill, 1M context in <code>4m 5s</code>).
+      Complete baseline-to-production engineering report covering our <strong>verified DFlash2 Turbo block-diffusion speculative decoding records</strong> (<code>442.4 tok/s</code> TP4, surpassing <code>2&times; RTX 5090</code> at <code>440.5 tok/s</code>; <code>360.7 tok/s</code> TP2; <code>422.3 / 362.6 tok/s</code> code-v1; plus Apache 2.0 <code>Prime</code> / <code>Unbound</code> Pareto fine-tunes), pure user-space CUDA collectives for both <strong>NVLink-paired</strong> (<code>TP4-HIERAR v3</code>, <code>TP2-NVLink4 v1</code>) and <strong>zero-NVLink pure-PCIe</strong> (<code>PCIe-CE v1</code>) workstations, and NVLink-agnostic SM86 lossless tuning (<code>10.9k tok/s</code> prefill, 1M context in <code>4m 5s</code>, <code>212.2 tok/s</code> at 1M decode).
     </p>
     <div class="hero-meta">
       <span><strong>Platform:</strong> ASUS Pro WS WRX80E-SAGE · Threadripper PRO 3955WX · 256 GB ECC</span>
-      <span><strong>4&times; 3090 (TP4):</strong> 2&times; NVLink4 pairs · 1M ctx (1.51M BF16 KV) · 330 W · DFlash2 k=7</span>
-      <span><strong>2&times; 3090 (TP2):</strong> 1&times; NVLink4 pair · 262K ctx (387K BF16 KV) · 330 W · DFlash2 k=7</span>
+      <span><strong>4&times; 3090 (TP4):</strong> 2&times; NVLink4 pairs · 1M ctx (1.49M BF16 KV) · 330 W · DFlash2 Turbo k=7</span>
+      <span><strong>2&times; 3090 (TP2):</strong> 1&times; NVLink4 pair · 262K ctx (387K BF16 KV) · 330 W · DFlash2 Turbo k=7</span>
       <span><strong>Models:</strong> thinkingmachines/Inkling-2-Mini + incoai/Inkling-2-Mini-DFlash2 &amp; Prime</span>
     </div>
 
@@ -690,40 +690,40 @@
 
     <div class="kpi-grid num">
       <div class="kpi-card" style="--accent:#10b981;">
-        <div class="kpi-label">4&times; 3090 (TP4): DFlash2 Decode</div>
-        <div class="kpi-val">425.3 tok/s</div>
-        <div class="kpi-delta">+29.7% vs DSpark | +76.3% vs Vanilla</div>
-        <div class="kpi-sub">LocalMaxxing verified reasoning-v1 (363.3 code-v1 · 156.6 at 900K · 1.51M KV)</div>
+        <div class="kpi-label">4&times; 3090 (TP4): DFlash2 Turbo</div>
+        <div class="kpi-val">442.4 tok/s</div>
+        <div class="kpi-delta">+34.9% vs DSpark | Beats 2x 5090 (440.5)</div>
+        <div class="kpi-sub">LocalMaxxing verified reasoning-v1 (422.3 code-v1 · 157.9 at 900K · 212.2 at 1M)</div>
       </div>
       <div class="kpi-card" style="--accent:#06b6d4;">
-        <div class="kpi-label">2&times; 3090 (TP2): DFlash2 Decode</div>
-        <div class="kpi-val">342.9 tok/s</div>
-        <div class="kpi-delta blue">+54.0% vs DSpark | Faster than 4x DSpark</div>
-        <div class="kpi-sub">LocalMaxxing verified reasoning-v1 (314.5 code-v1 · 171.2 at 200K · 387K KV)</div>
+        <div class="kpi-label">2&times; 3090 (TP2): DFlash2 Turbo</div>
+        <div class="kpi-val">360.7 tok/s</div>
+        <div class="kpi-delta blue">+62.0% vs DSpark | 362.6 code-v1</div>
+        <div class="kpi-sub">LocalMaxxing verified reasoning-v1 (173.0 at 200K · 11.19 ms/step · 387K KV)</div>
       </div>
       <div class="kpi-card" style="--accent:#3b82f6;">
         <div class="kpi-label">4&times; 3090 (TP4): Prefill &amp; 1M Context</div>
         <div class="kpi-val">10.9k tok/s</div>
-        <div class="kpi-delta blue">2.10&times; Faster | 1M in 4m 5s</div>
+        <div class="kpi-delta blue">2.10&times; Faster | 212.2 tok/s @ 1M</div>
         <div class="kpi-sub">16K prefill: 5.2k &rarr; 10.9k tok/s · 1M cold prefill: 8m 41s &rarr; 4m 5s (2.12&times;)</div>
       </div>
       <div class="kpi-card" style="--accent:#8b5cf6;">
-        <div class="kpi-label">Multi-Stream Matrix (c=4 DFlash2)</div>
-        <div class="kpi-val">494.8 / 408.8</div>
-        <div class="kpi-delta violet">TP4 / TP2 tok/s | 528 tok/s 1k&times;4</div>
-        <div class="kpi-sub">TP4: 494.8 (0K) / 416.0 (128K) / 337.5 (256K) · TP2: 408.8 (0K) / 320.4 (64K)</div>
+        <div class="kpi-label">Multi-Stream Matrix (c=4 Turbo)</div>
+        <div class="kpi-val">533.5 / 383.9</div>
+        <div class="kpi-delta violet">TP4 / TP2 tok/s | 10/10 KV Points Faster</div>
+        <div class="kpi-sub">TP4: 533.5 (0K) / 410.3 (128K) / 346.8 (256K) · TP2: 383.9 (0K) / 380.0 (16K) / 326.9 (64K)</div>
       </div>
       <div class="kpi-card" style="--accent:#10b981;">
         <div class="kpi-label">Quality, Tools &amp; Prime Pareto</div>
         <div class="kpi-val">100% PASS</div>
-        <div class="kpi-delta">97.03% GSM8K · 92.24% HumanEval+</div>
-        <div class="kpi-sub">Prime + DFlash2: -55% to -79% agent tokens, 1.95&times; to 2.51&times; faster, 8/8 tools</div>
+        <div class="kpi-delta">80.00% MMLU-1140 · 97.5% GSM8K</div>
+        <div class="kpi-sub">100% bit-exact greedy · 14/14 goldens · 4/4 agentic · 42/42 recall up to 1M</div>
       </div>
       <div class="kpi-card" style="--accent:#f59e0b;">
         <div class="kpi-label">Final Production Power &amp; Thermals</div>
         <div class="kpi-val">330 W / 330 W</div>
-        <div class="kpi-delta amber">49 to 69 &deg;C TP4 · 53 to 76 &deg;C TP2</div>
-        <div class="kpi-sub">All 6 RTX 3090s at 330 W for DFlash2 + Prime production &amp; LMX runs (&lt; 76 &deg;C guard)</div>
+        <div class="kpi-delta amber">49 to 73 &deg;C TP4 · 53 to 74 &deg;C TP2</div>
+        <div class="kpi-sub">All 6 RTX 3090s at 330 W for DFlash2 Turbo + Prime production &amp; LMX runs (&lt; 76 &deg;C guard)</div>
       </div>
     </div>
   </div>
@@ -739,117 +739,116 @@
     </div>
     <div class="callout">
       <div class="callout-title">Was our starting point truly a &ldquo;vanilla&rdquo; Inkling-2-Mini deployment on RTX 3090?</div>
-      <p><strong>Yes: with one hardware precondition transparently disclosed below.</strong> Auditing our untouched pre-optimization backup (<code>wren-opt-backup-20261125/</code>) confirms that <code>Baseline v2</code> was the authentic stock <code>Hiutaky/vllm</code> Ampere deployment: the earliest configuration capable of booting <code>Inkling-2-Mini</code> on RTX 3090 (upstream vLLM nightly lacks Ampere/SM86 kernel support for Inkling-2 without Hiutaky's base port).</p>
+      <p><strong>Yes: with one hardware precondition transparently disclosed below.</strong> Auditing our untouched pre-optimization backup (<code>pre-opt-backup-20261125/</code>) confirms that <code>Baseline v2</code> was the authentic stock <code>Hiutaky/vllm</code> Ampere deployment: the earliest configuration capable of booting <code>Inkling-2-Mini</code> on RTX 3090 (upstream vLLM nightly lacks Ampere/SM86 kernel support for Inkling-2 without Hiutaky's base port).</p>
       <ul>
         <li><strong>Stock Vanilla Serving Args at Start:</strong> <code>max-num-batched-tokens=2048</code>, <code>gpu-memory-utilization=0.92</code>, <code>FULL_DECODE_ONLY</code> CUDA graphs, official bundled DSpark <code>k=7</code> probabilistic drafter, default stock GPU clocks (<code>280 W</code> main / <code>250 W</code> worker), default Linux CPU <code>powersave</code> governor, and active AMD-Vi IOMMU translation (no <code>iommu=pt</code>). <em>(Main also carried a static <code>NCCL_TOPO_FILE=/topo.xml</code> which we proved slightly hurt decode by ~8% and removed.)</em></li>
         <li><strong>Hardware Precondition Disclosed (<a href="https://github.com/Zagitta/gpu-unlock" target="_blank" rel="noopener"><code>Zagitta/gpu-unlock</code></a>):</strong> Both the Baseline and Final runs operated with NVIDIA's proprietary driver plus <code>Zagitta/gpu-unlock</code> active in initramfs, unlocking full ~142 TFLOPS FP32-accumulate BF16/FP16 Tensor Core throughput on RTX 3090 (vs. 71 TFLOPS stock GeForce firmware cap). Because <code>gpu-unlock</code> was active in <em>both</em> Baseline and Final, every speedup reported here is strictly measured on top of that identical base. (We credit &amp; link upstream <code>Zagitta/gpu-unlock</code> rather than bundling kernel modules.)</li>
-        <li><strong>Pure Software Gain Isolated at Identical Power:</strong> Even when holding <code>wren-main</code> at the <em>exact same 280 W power cap</em> as Baseline (Round 8 Eco-Turbo 280 W + <code>iommu=pt</code>), decode jumped <code>241.2 &rarr; 327.9 tok/s</code> (<strong>+35.9% at 0 W higher power cap</strong>, actually burning 15 W <em>less</em> average power and running 3&nbsp;&deg;C cooler!). At our final chosen <code>300 W</code> main / <code>280 W</code> worker caps, software kernels account for <strong>&gt;92% of the total speedup</strong> on main and <strong>~70%</strong> on worker (where lifting 250 W &rarr; 280 W accounts for the remaining ~30% prefill lift).</li>
+        <li><strong>Pure Software Gain Isolated at Identical Power:</strong> Even when holding <code>TP4 main (4x 3090)</code> at the <em>exact same 280 W power cap</em> as Baseline (Round 8 Eco-Turbo 280 W + <code>iommu=pt</code>), decode jumped <code>241.2 &rarr; 327.9 tok/s</code> (<strong>+35.9% at 0 W higher power cap</strong>, actually burning 15 W <em>less</em> average power and running 3&nbsp;&deg;C cooler!). At our final chosen <code>300 W</code> main / <code>280 W</code> worker caps, software kernels account for <strong>&gt;92% of the total speedup</strong> on main and <strong>~70%</strong> on worker (where lifting 250 W &rarr; 280 W accounts for the remaining ~30% prefill lift).</li>
       </ul>
     </div>
   </section>
 
-  <!-- SECTION 2: FASTEST VERIFIED RUNS (DFLASH2 + PRIME) -->
+  <!-- SECTION 2: FASTEST VERIFIED RUNS (DFLASH2 TURBO + PRIME) -->
   <section id="dflash2">
     <div class="sec-head">
-      <h2><span class="sec-num">02</span>Fastest Verified Inkling Runs: DFlash2 Block-Diffusion &amp; Apache 2.0 Prime</h2>
-      <span class="pill green">LocalMaxxing Verified · 425.3 / 342.9 tok/s</span>
+      <h2><span class="sec-num">02</span>Fastest Verified Inkling Runs: DFlash2 Turbo &amp; Apache 2.0 Prime</h2>
+      <span class="pill green">LocalMaxxing Verified · 442.4 / 360.7 tok/s</span>
     </div>
     <p class="sec-desc">
-      Composing the Apache 2.0 block-diffusion drafter <code>incoai/Inkling-2-Mini-DFlash2</code> (0.99 GB BF16, <code>k=7, win=2048</code>) with 5 upstream vLLM fixes from <a href="https://github.com/TheInfamousJrod/inkling2-dflash2-vllm" target="_blank" rel="noopener"><code>inkling2-dflash2-vllm</code></a> on top of our lossless SM86 overlay pushed 4&times; RTX 3090 to <strong>425.3 tok/s</strong> (+29.7% over built-in DSpark) and 2&times; RTX 3090 to <strong>342.9 tok/s</strong> (+54.0%, faster on 2 cards than 4 cards were on DSpark), while increasing net lossless BF16 KV cache (+180K tokens on TP4, +27K on TP2).
+      Composing the Apache 2.0 block-diffusion drafter <code>incoai/Inkling-2-Mini-DFlash2</code> (0.99 GB BF16, <code>k=7, win=2048</code>) with 5 upstream vLLM fixes and the 5-part <strong>Turbo stack</strong> (<code>apply_turbo_patches.py</code>: vocab-parallel local argmax + fused Triton greedy rejection, drafter-only Marlin NVFP4 <code>lm_head</code>, 3D Triton SWA, fast text embeds, and fused top-k AllGather) from <a href="https://github.com/TheInfamousJrod/inkling2-dflash2-vllm" target="_blank" rel="noopener"><code>inkling2-dflash2-vllm</code></a> cut TP4 decode step time from <code>11.21 ms</code> to <code>9.63 to 9.94 ms/step</code> (99.3% GPU-bound). On LocalMaxxing, 4&times; RTX 3090 reached <strong>442.4 tok/s</strong> (surpassing <code>2&times; RTX 5090</code> at <code>440.5 tok/s</code>) and <strong>422.3 tok/s</strong> <code>code-v1</code> (+16.2%), while 2&times; RTX 3090 hit <strong>360.7 tok/s</strong> <code>reasoning-v1</code> and <strong>362.6 tok/s</strong> <code>code-v1</code>, with <strong>10/10 KV-cache context points strictly faster</strong> (zero long-context regression).
     </p>
 
     <div class="grid-2" style="margin-bottom:20px;">
-      <!-- SVG CHART: DSpark vs DFlash2 Verified Speeds -->
+      <!-- SVG CHART: DSpark vs DFlash2 Turbo Verified Speeds -->
       <div class="chart-card">
-        <div class="chart-title">Verified LocalMaxxing Decode: Built-In DSpark vs. DFlash2 (tok/s)</div>
-        <div class="chart-sub">Identical stock NVFP4 target, temp=0, 3 iterations + 1 warmup, 100% lossless verification</div>
+        <div class="chart-title">Verified LocalMaxxing Decode: Built-In DSpark vs. DFlash2 Turbo (tok/s)</div>
+        <div class="chart-sub">Identical stock NVFP4 target, temp=0, 3 iterations + 1 warmup, 100% bit-exact lossless verification</div>
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background:#64748b;"></span>Built-In DSpark (k=7)</span>
-          <span class="legend-item"><span class="swatch" style="background:#059669;"></span>DFlash2 Block-Diffusion (k=7, win=2048)</span>
+          <span class="legend-item"><span class="swatch" style="background:#059669;"></span>DFlash2 Turbo (k=7, win=2048)</span>
         </div>
-        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="DSpark vs DFlash2 verified throughput comparison">
-          <!-- max=520 tok/s, y=232..24 (h=208, 0.40 px/tok) -->
+        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="DSpark vs DFlash2 Turbo verified throughput comparison">
+          <!-- max=550 tok/s, y=232..23 (0.38 px/tok) -->
           <g stroke="#e2e8f0" stroke-width="1">
-            <line x1="42" y1="232" x2="545" y2="232" stroke="#cbd5e1"/>
-            <line x1="42" y1="192" x2="545" y2="192" stroke-dasharray="3,3"/>
-            <line x1="42" y1="152" x2="545" y2="152" stroke-dasharray="3,3"/>
-            <line x1="42" y1="112" x2="545" y2="112" stroke-dasharray="3,3"/>
-            <line x1="42" y1="72" x2="545" y2="72" stroke-dasharray="3,3"/>
-            <line x1="42" y1="32" x2="545" y2="32" stroke-dasharray="3,3"/>
+            <line x1="42" y1="232.0" x2="545" y2="232.0" stroke="#cbd5e1"/>
+            <line x1="42" y1="194.0" x2="545" y2="194.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="156.0" x2="545" y2="156.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="118.0" x2="545" y2="118.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="80.0" x2="545" y2="80.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="42.0" x2="545" y2="42.0" stroke-dasharray="3,3"/>
           </g>
           <g fill="#64748b" font-size="10.5" text-anchor="end">
-            <text x="36" y="235">0</text>
-            <text x="36" y="195">100</text>
-            <text x="36" y="155">200</text>
-            <text x="36" y="115">300</text>
-            <text x="36" y="75">400</text>
-            <text x="36" y="35">500</text>
+            <text x="36" y="235.5">0</text>
+            <text x="36" y="197.5">100</text>
+            <text x="36" y="159.5">200</text>
+            <text x="36" y="121.5">300</text>
+            <text x="36" y="83.5">400</text>
+            <text x="36" y="45.5">500</text>
           </g>
-          <!-- 1. TP4 reasoning-v1: 327.9 vs 425.3 -->
-          <rect x="56" y="100.8" width="26" height="131.2" rx="3" fill="#64748b"/>
-          <text x="69" y="95.8" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">328</text>
-          <rect x="85" y="61.9" width="26" height="170.1" rx="3" fill="#059669"/>
-          <text x="98" y="56.9" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">425</text>
+          <!-- 1. TP4 reasoning-v1: 327.9 vs 442.4 -->
+          <rect x="56" y="107.4" width="26" height="124.6" rx="3" fill="#64748b"/>
+          <text x="69" y="102.4" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">328</text>
+          <rect x="85" y="63.9" width="26" height="168.1" rx="3" fill="#059669"/>
+          <text x="98" y="58.9" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">442</text>
           <text x="84" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP4 Reason</text>
-          <text x="84" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+29.7%</text>
+          <text x="84" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+34.9%</text>
 
-          <!-- 2. TP4 code-v1: 353.4 vs 363.3 -->
-          <rect x="139" y="90.6" width="26" height="141.4" rx="3" fill="#64748b"/>
-          <text x="152" y="85.6" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">353</text>
-          <rect x="168" y="86.7" width="26" height="145.3" rx="3" fill="#059669"/>
-          <text x="181" y="81.7" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">363</text>
+          <!-- 2. TP4 code-v1: 353.4 vs 422.3 -->
+          <rect x="139" y="97.7" width="26" height="134.3" rx="3" fill="#64748b"/>
+          <text x="152" y="92.7" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">353</text>
+          <rect x="168" y="71.5" width="26" height="160.5" rx="3" fill="#059669"/>
+          <text x="181" y="66.5" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">422</text>
           <text x="167" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP4 Code</text>
-          <text x="167" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+2.8%</text>
+          <text x="167" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+19.5%</text>
 
-          <!-- 3. TP4 c=4 Matrix: 458.5 vs 494.8 -->
-          <rect x="222" y="48.6" width="26" height="183.4" rx="3" fill="#64748b"/>
-          <text x="235" y="43.6" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">459</text>
-          <rect x="251" y="34.1" width="26" height="197.9" rx="3" fill="#059669"/>
-          <text x="264" y="29.1" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">495</text>
+          <!-- 3. TP4 c=4 Matrix: 458.5 vs 533.5 -->
+          <rect x="222" y="57.8" width="26" height="174.2" rx="3" fill="#64748b"/>
+          <text x="235" y="52.8" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">459</text>
+          <rect x="251" y="29.3" width="26" height="202.7" rx="3" fill="#059669"/>
+          <text x="264" y="24.3" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">534</text>
           <text x="250" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP4 c=4</text>
-          <text x="250" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+7.9%</text>
+          <text x="250" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+16.4%</text>
 
-          <!-- 4. TP4 900K KV: 117.9 vs 156.6 -->
-          <rect x="305" y="184.8" width="26" height="47.2" rx="3" fill="#64748b"/>
-          <text x="318" y="179.8" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">118</text>
-          <rect x="334" y="169.4" width="26" height="62.6" rx="3" fill="#059669"/>
-          <text x="347" y="164.4" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">157</text>
+          <!-- 4. TP4 900K KV: 117.9 vs 157.9 -->
+          <rect x="305" y="187.2" width="26" height="44.8" rx="3" fill="#64748b"/>
+          <text x="318" y="182.2" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">118</text>
+          <rect x="334" y="172.0" width="26" height="60.0" rx="3" fill="#059669"/>
+          <text x="347" y="167.0" fill="#047857" font-size="10.5" font-weight="800" text-anchor="middle">158</text>
           <text x="333" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP4 900K</text>
-          <text x="333" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+32.8%</text>
+          <text x="333" y="262" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">+33.9%</text>
 
-          <!-- 5. TP2 reasoning-v1: 222.6 vs 342.9 -->
-          <rect x="388" y="143.0" width="26" height="89.0" rx="3" fill="#64748b"/>
-          <text x="401" y="138.0" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">223</text>
-          <rect x="417" y="94.8" width="26" height="137.2" rx="3" fill="#2563eb"/>
-          <text x="430" y="89.8" fill="#1d4ed8" font-size="10.5" font-weight="800" text-anchor="middle">343</text>
+          <!-- 5. TP2 reasoning-v1: 222.6 vs 360.7 -->
+          <rect x="388" y="147.4" width="26" height="84.6" rx="3" fill="#64748b"/>
+          <text x="401" y="142.4" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">223</text>
+          <rect x="417" y="94.9" width="26" height="137.1" rx="3" fill="#2563eb"/>
+          <text x="430" y="89.9" fill="#1d4ed8" font-size="10.5" font-weight="800" text-anchor="middle">361</text>
           <text x="416" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP2 Reason</text>
-          <text x="416" y="262" fill="#2563eb" font-size="10" font-weight="700" text-anchor="middle">+54.0%</text>
+          <text x="416" y="262" fill="#2563eb" font-size="10" font-weight="700" text-anchor="middle">+62.0%</text>
 
-          <!-- 6. TP2 code-v1: 228.7 vs 314.5 -->
-          <rect x="471" y="140.5" width="26" height="91.5" rx="3" fill="#64748b"/>
-          <text x="484" y="135.5" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">229</text>
-          <rect x="500" y="106.2" width="26" height="125.8" rx="3" fill="#2563eb"/>
-          <text x="513" y="101.2" fill="#1d4ed8" font-size="10.5" font-weight="800" text-anchor="middle">315</text>
+          <!-- 6. TP2 code-v1: 228.7 vs 362.6 -->
+          <rect x="471" y="145.1" width="26" height="86.9" rx="3" fill="#64748b"/>
+          <text x="484" y="140.1" fill="#475569" font-size="10" font-weight="600" text-anchor="middle">229</text>
+          <rect x="500" y="94.2" width="26" height="137.8" rx="3" fill="#2563eb"/>
+          <text x="513" y="89.2" fill="#1d4ed8" font-size="10.5" font-weight="800" text-anchor="middle">363</text>
           <text x="499" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">TP2 Code</text>
-          <text x="499" y="262" fill="#2563eb" font-size="10" font-weight="700" text-anchor="middle">+37.5%</text>
+          <text x="499" y="262" fill="#2563eb" font-size="10" font-weight="700" text-anchor="middle">+58.5%</text>
         </svg>
       </div>
 
-      <!-- Callout: Why DFlash2 Needed 5 Upstream Fixes -->
+      <!-- Callout: Why DFlash2 Needed 5 Fixes + 5 Turbo Optimizations -->
       <div class="card">
-        <div class="chart-title">Why DFlash2 Gave 0% Acceptance Out of the Box (5 Fixes in <code>inkling2-dflash2-vllm</code>)</div>
-        <div class="chart-sub">Universal upstream vLLM v1 bugs plus 1 SM86 Inductor interaction fixed cleanly via fail-fast patcher</div>
-        <ol style="margin:6px 0 12px; padding-left:18px; font-size:13px; color:var(--ink-2); line-height:1.55;">
-          <li><strong>Layer-ID +1 shift (<code>eagle3_utils.py</code>):</strong> Preserved Inkling-2's exact <code>[5, 23, 41, 48]</code> tap IDs instead of shifting to <code>[6, 24, 42, 49]</code>.</li>
-          <li><strong>Uninitialized draft <code>embed_tokens</code> (<code>dflash/utils.py</code>):</strong> Set <code>has_own_embed_tokens = False</code> before sharing target embeddings in single-PP mode.</li>
-          <li><strong>Missing <code>embed_norm</code> (<code>qwen3_dflash.py</code>):</strong> Aliased and applied <code>target_inner.embed_norm</code> so draft token embeddings match target scale.</li>
-          <li><strong><code>selector_softcap_mode: "after_correction"</code> &amp; <code>org_vocab_size</code> (<code>qwen3_dflash2.py</code>):</strong> Applied tanh softcap after edge scoring and masked padded vocab <code>201024 &rarr; 200058</code>.</li>
-          <li><strong>SM86 CUDA Graphs (<code>--compilation-config.mode=0</code>):</strong> Bypassed SM86 Inductor miscompilation on the draft selector while keeping <strong>100% FULL_DECODE_ONLY CUDA graphs</strong> on both target and drafter (restoring 4.3 to 5.2 tok/pass acceptance).</li>
+        <div class="chart-title">5 Upstream DFlash2 Fixes + 5 Turbo Optimizations (<code>inkling2-dflash2-vllm</code>)</div>
+        <div class="chart-sub">Fail-fast patchers: <code>apply_dflash2_patches.py</code> (correctness) + <code>apply_turbo_patches.py</code> (-1.27 ms/step, bit-exact)</div>
+        <ol style="margin:6px 0 12px; padding-left:18px; font-size:13px; color:var(--ink-2); line-height:1.52;">
+          <li><strong>Correctness Fixes (0% &rarr; 5.0 tok/pass):</strong> Preserve Inkling-2 tap IDs <code>[5, 23, 41, 48]</code>, share target <code>embed_tokens</code> + <code>embed_norm</code>, apply <code>selector_softcap_mode: "after_correction"</code> with padded vocab mask <code>201024 &rarr; 200058</code>, and keep <code>FULL_DECODE_ONLY</code> CUDA graphs (<code>--compilation-config.mode=0</code>).</li>
+          <li><strong>Vocab-Parallel Local Argmax + Fused Greedy Rejection (<code>VLLM_GREEDY_LOCAL_ARGMAX=1</code>):</strong> Eliminates <code>3.2 MB</code> target <code>AllGather-CE</code> and full-vocab rejection scans (<code>-0.65 ms/step</code>, 100% bit-exact, auto-fallback for <code>temp &gt; 0</code>, logprobs, grammar, penalties).</li>
+          <li><strong>Drafter-Only Marlin NVFP4 <code>lm_head</code> (<code>VLLM_DFLASH_LM_HEAD_QUANT=nvfp4</code>):</strong> Cuts drafter <code>lm_head</code> <code>290.5 &rarr; 82.3 &micro;s</code> on TP4 (<code>-410 &micro;s</code> on TP2) while leaving target BF16/FP32 <code>lm_head</code> 100% untouched.</li>
+          <li><strong>Kernel &amp; Collective Trimming:</strong> 3D Triton SWA (<code>VLLM_TRITON_SWA_3D=1</code>), fast text embeds (<code>VLLM_FAST_TEXT_EMBEDS=1</code>), and single fused top-k AllGather (<code>VLLM_FUSED_TOPK_AG=1</code>) bring CPU gap down to <code>68.6 &micro;s</code> (99.3% GPU-bound).</li>
         </ol>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <span class="pill green">1.51M Net BF16 KV (TP4, +180K)</span>
-          <span class="pill blue">387K Net BF16 KV (TP2, +27K)</span>
-          <span class="pill violet">Bit-Exact 958-Tok Tool Calls</span>
+          <span class="pill green">9.63 to 9.94 ms/step (TP4)</span>
+          <span class="pill blue">11.19 ms/step (TP2)</span>
+          <span class="pill violet">100% Bit-Exact SHA256</span>
         </div>
       </div>
     </div>
@@ -858,126 +857,126 @@
     <div class="grid-2" style="margin-bottom:20px;">
       <div class="chart-card">
         <div class="chart-title">4&times; RTX 3090 (TP4, 330 W): Pure Single-Stream Decode by Context Size (tok/s)</div>
-        <div class="chart-sub">Headline <code>0K</code> (425.3 tok/s) through <code>900K</code> context (LocalMaxxing KV-cache sweep, temp=0). Vanilla pre-opt baseline: 241.2 (1K) &rarr; 142.7 (1M).</div>
+        <div class="chart-sub">Headline <code>0K</code> (442.4 tok/s) through <code>900K</code> context (LocalMaxxing KV-cache sweep, temp=0; <code>1M</code> audit: 212.2 tok/s). Vanilla baseline: 241.2 (1K) &rarr; 142.7 (1M).</div>
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Before: Built-In DSpark (330 W)</span>
-          <span class="legend-item"><span class="swatch" style="background:#059669;"></span>After: Final DFlash2 (330 W)</span>
+          <span class="legend-item"><span class="swatch" style="background:#059669;"></span>After: DFlash2 Turbo (330 W)</span>
         </div>
         <svg class="chart num" viewBox="0 0 560 280" role="img" aria-label="4x RTX 3090 pure decode speed by context size 0K to 900K">
           <g stroke="#e2e8f0" stroke-width="1">
             <line x1="42" y1="232.0" x2="545" y2="232.0" stroke="#cbd5e1"/>
-            <line x1="42" y1="186.8" x2="545" y2="186.8" stroke-dasharray="3,3"/>
-            <line x1="42" y1="141.6" x2="545" y2="141.6" stroke-dasharray="3,3"/>
-            <line x1="42" y1="96.3" x2="545" y2="96.3" stroke-dasharray="3,3"/>
-            <line x1="42" y1="51.1" x2="545" y2="51.1" stroke-dasharray="3,3"/>
+            <line x1="42" y1="189.0" x2="545" y2="189.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="146.0" x2="545" y2="146.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="103.0" x2="545" y2="103.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="60.0" x2="545" y2="60.0" stroke-dasharray="3,3"/>
           </g>
           <g fill="#64748b" font-size="10.5" text-anchor="end">
             <text x="36" y="235.5">0</text>
-            <text x="36" y="190.3">100</text>
-            <text x="36" y="145.1">200</text>
-            <text x="36" y="99.8">300</text>
-            <text x="36" y="54.6">400</text>
+            <text x="36" y="192.5">100</text>
+            <text x="36" y="149.5">200</text>
+            <text x="36" y="106.5">300</text>
+            <text x="36" y="63.5">400</text>
           </g>
-          <rect x="54" y="83.7" width="22" height="148.3" rx="3" fill="#94a3b8"/>
-          <text x="65" y="79.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">328</text>
-          <rect x="79" y="39.7" width="22" height="192.3" rx="3" fill="#059669"/>
-          <text x="90" y="35.7" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">425</text>
+          <rect x="54" y="91.0" width="22" height="141.0" rx="3" fill="#94a3b8"/>
+          <text x="65" y="87.0" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">328</text>
+          <rect x="79" y="41.8" width="22" height="190.2" rx="3" fill="#059669"/>
+          <text x="90" y="37.8" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">442</text>
           <text x="77.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">0K</text>
-          <text x="77.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+30%</text>
-          <rect x="124" y="124.4" width="22" height="107.6" rx="3" fill="#94a3b8"/>
-          <text x="135" y="120.4" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">238</text>
-          <rect x="149" y="106.3" width="22" height="125.7" rx="3" fill="#059669"/>
-          <text x="160" y="102.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">278</text>
+          <text x="77.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+35%</text>
+          <rect x="124" y="129.7" width="22" height="102.3" rx="3" fill="#94a3b8"/>
+          <text x="135" y="125.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">238</text>
+          <rect x="149" y="110.2" width="22" height="121.8" rx="3" fill="#059669"/>
+          <text x="160" y="106.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">283</text>
           <text x="147.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">16K</text>
-          <text x="147.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+17%</text>
-          <rect x="194" y="146.9" width="22" height="85.1" rx="3" fill="#94a3b8"/>
-          <text x="205" y="142.9" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">188</text>
-          <rect x="219" y="120.4" width="22" height="111.6" rx="3" fill="#059669"/>
-          <text x="230" y="116.4" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">247</text>
+          <text x="147.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+19%</text>
+          <rect x="194" y="151.1" width="22" height="80.9" rx="3" fill="#94a3b8"/>
+          <text x="205" y="147.1" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">188</text>
+          <rect x="219" y="120.3" width="22" height="111.7" rx="3" fill="#059669"/>
+          <text x="230" y="116.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">260</text>
           <text x="217.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">65K</text>
-          <text x="217.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+31%</text>
-          <rect x="264" y="135.3" width="22" height="96.7" rx="3" fill="#94a3b8"/>
-          <text x="275" y="131.3" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">214</text>
-          <rect x="289" y="110.3" width="22" height="121.7" rx="3" fill="#059669"/>
-          <text x="300" y="106.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">269</text>
+          <text x="217.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+38%</text>
+          <rect x="264" y="140.1" width="22" height="91.9" rx="3" fill="#94a3b8"/>
+          <text x="275" y="136.1" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">214</text>
+          <rect x="289" y="115.7" width="22" height="116.3" rx="3" fill="#059669"/>
+          <text x="300" y="111.7" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">270</text>
           <text x="287.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">131K</text>
           <text x="287.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+26%</text>
-          <rect x="334" y="158.1" width="22" height="73.9" rx="3" fill="#94a3b8"/>
-          <text x="345" y="154.1" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">163</text>
-          <rect x="359" y="131.2" width="22" height="100.8" rx="3" fill="#059669"/>
-          <text x="370" y="127.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">223</text>
+          <rect x="334" y="161.7" width="22" height="70.3" rx="3" fill="#94a3b8"/>
+          <text x="345" y="157.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">163</text>
+          <rect x="359" y="130.8" width="22" height="101.2" rx="3" fill="#059669"/>
+          <text x="370" y="126.8" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">235</text>
           <text x="357.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">262K</text>
-          <text x="357.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+36%</text>
-          <rect x="404" y="168.9" width="22" height="63.1" rx="3" fill="#94a3b8"/>
-          <text x="415" y="164.9" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">140</text>
-          <rect x="429" y="151.2" width="22" height="80.8" rx="3" fill="#059669"/>
-          <text x="440" y="147.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">179</text>
+          <text x="357.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+44%</text>
+          <rect x="404" y="172.0" width="22" height="60.0" rx="3" fill="#94a3b8"/>
+          <text x="415" y="168.0" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">140</text>
+          <rect x="429" y="153.3" width="22" height="78.7" rx="3" fill="#059669"/>
+          <text x="440" y="149.3" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">183</text>
           <text x="427.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">524K</text>
-          <text x="427.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+28%</text>
-          <rect x="474" y="178.7" width="22" height="53.3" rx="3" fill="#94a3b8"/>
-          <text x="485" y="174.7" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">118</text>
-          <rect x="499" y="161.2" width="22" height="70.8" rx="3" fill="#059669"/>
-          <text x="510" y="157.2" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">157</text>
+          <text x="427.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+31%</text>
+          <rect x="474" y="181.3" width="22" height="50.7" rx="3" fill="#94a3b8"/>
+          <text x="485" y="177.3" fill="#475569" font-size="9.2" font-weight="600" text-anchor="middle">118</text>
+          <rect x="499" y="164.1" width="22" height="67.9" rx="3" fill="#059669"/>
+          <text x="510" y="160.1" fill="#047857" font-size="9.8" font-weight="800" text-anchor="middle">158</text>
           <text x="497.5" y="248" fill="#334155" font-size="10.2" font-weight="700" text-anchor="middle">900K</text>
-          <text x="497.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+33%</text>
+          <text x="497.5" y="262" fill="#059669" font-size="9.5" font-weight="700" text-anchor="middle">+34%</text>
         </svg>
       </div>
 
       <div class="chart-card">
         <div class="chart-title">2&times; RTX 3090 (TP2, 330 W): Pure Single-Stream Decode by Context Size (tok/s)</div>
-        <div class="chart-sub">Headline <code>0K</code> (342.9 tok/s) through <code>200K</code> context (LocalMaxxing KV-cache sweep, temp=0). Vanilla pre-opt baseline: 217.7 (1K) &rarr; 154.6 (240K).</div>
+        <div class="chart-sub">Headline <code>0K</code> (360.7 tok/s) through <code>200K</code> context (LocalMaxxing KV-cache sweep, temp=0). Vanilla pre-opt baseline: 217.7 (1K) &rarr; 154.6 (240K).</div>
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Before: Built-In DSpark (330 W)</span>
-          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>After: Final DFlash2 (330 W)</span>
+          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>After: DFlash2 Turbo (330 W)</span>
         </div>
         <svg class="chart num" viewBox="0 0 560 280" role="img" aria-label="2x RTX 3090 pure decode speed by context size 0K to 200K">
           <g stroke="#e2e8f0" stroke-width="1">
             <line x1="42" y1="232.0" x2="545" y2="232.0" stroke="#cbd5e1"/>
-            <line x1="42" y1="177.3" x2="545" y2="177.3" stroke-dasharray="3,3"/>
-            <line x1="42" y1="122.5" x2="545" y2="122.5" stroke-dasharray="3,3"/>
-            <line x1="42" y1="67.8" x2="545" y2="67.8" stroke-dasharray="3,3"/>
+            <line x1="42" y1="180.0" x2="545" y2="180.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="128.0" x2="545" y2="128.0" stroke-dasharray="3,3"/>
+            <line x1="42" y1="76.0" x2="545" y2="76.0" stroke-dasharray="3,3"/>
           </g>
           <g fill="#64748b" font-size="10.5" text-anchor="end">
             <text x="36" y="235.5">0</text>
-            <text x="36" y="180.8">100</text>
-            <text x="36" y="126.0">200</text>
-            <text x="36" y="71.3">300</text>
+            <text x="36" y="183.5">100</text>
+            <text x="36" y="131.5">200</text>
+            <text x="36" y="79.5">300</text>
           </g>
-          <rect x="66" y="110.2" width="30" height="121.8" rx="3" fill="#94a3b8"/>
-          <text x="81" y="106.2" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">223</text>
-          <rect x="100" y="44.3" width="30" height="187.7" rx="3" fill="#2563eb"/>
-          <text x="115" y="40.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">343</text>
+          <rect x="66" y="116.2" width="30" height="115.8" rx="3" fill="#94a3b8"/>
+          <text x="81" y="112.2" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">223</text>
+          <rect x="100" y="44.4" width="30" height="187.6" rx="3" fill="#2563eb"/>
+          <text x="115" y="40.4" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">361</text>
           <text x="98" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">0K</text>
-          <text x="98" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+54%</text>
-          <rect x="162" y="136.1" width="30" height="95.9" rx="3" fill="#94a3b8"/>
-          <text x="177" y="132.1" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">175</text>
-          <rect x="196" y="106.9" width="30" height="125.1" rx="3" fill="#2563eb"/>
-          <text x="211" y="102.9" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">228</text>
+          <text x="98" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+62%</text>
+          <rect x="162" y="140.9" width="30" height="91.1" rx="3" fill="#94a3b8"/>
+          <text x="177" y="136.9" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">175</text>
+          <rect x="196" y="109.3" width="30" height="122.7" rx="3" fill="#2563eb"/>
+          <text x="211" y="105.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">236</text>
           <text x="194" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">16K</text>
-          <text x="194" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+30%</text>
-          <rect x="258" y="137.5" width="30" height="94.5" rx="3" fill="#94a3b8"/>
-          <text x="273" y="133.5" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">173</text>
-          <rect x="292" y="126.3" width="30" height="105.7" rx="3" fill="#2563eb"/>
-          <text x="307" y="122.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">193</text>
+          <text x="194" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+35%</text>
+          <rect x="258" y="142.2" width="30" height="89.8" rx="3" fill="#94a3b8"/>
+          <text x="273" y="138.2" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">173</text>
+          <rect x="292" y="128.8" width="30" height="103.2" rx="3" fill="#2563eb"/>
+          <text x="307" y="124.8" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">198</text>
           <text x="290" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">65K</text>
-          <text x="290" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+12%</text>
-          <rect x="354" y="164.3" width="30" height="67.7" rx="3" fill="#94a3b8"/>
-          <text x="369" y="160.3" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">124</text>
-          <rect x="388" y="139.9" width="30" height="92.1" rx="3" fill="#2563eb"/>
-          <text x="403" y="135.9" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">168</text>
+          <text x="290" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+15%</text>
+          <rect x="354" y="167.7" width="30" height="64.3" rx="3" fill="#94a3b8"/>
+          <text x="369" y="163.7" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">124</text>
+          <rect x="388" y="138.6" width="30" height="93.4" rx="3" fill="#2563eb"/>
+          <text x="403" y="134.6" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">180</text>
           <text x="386" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">131K</text>
-          <text x="386" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+36%</text>
-          <rect x="450" y="165.3" width="30" height="66.7" rx="3" fill="#94a3b8"/>
-          <text x="465" y="161.3" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">122</text>
-          <rect x="484" y="138.3" width="30" height="93.7" rx="3" fill="#2563eb"/>
-          <text x="499" y="134.3" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">171</text>
+          <text x="386" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+45%</text>
+          <rect x="450" y="168.7" width="30" height="63.3" rx="3" fill="#94a3b8"/>
+          <text x="465" y="164.7" fill="#475569" font-size="9.8" font-weight="600" text-anchor="middle">122</text>
+          <rect x="484" y="142.0" width="30" height="90.0" rx="3" fill="#2563eb"/>
+          <text x="499" y="138.0" fill="#1d4ed8" font-size="10.4" font-weight="800" text-anchor="middle">173</text>
           <text x="482" y="248" fill="#334155" font-size="10.5" font-weight="700" text-anchor="middle">200K</text>
-          <text x="482" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+41%</text>
+          <text x="482" y="262" fill="#2563eb" font-size="9.8" font-weight="700" text-anchor="middle">+42%</text>
         </svg>
       </div>
     </div>
 
-    <!-- Verified LocalMaxxing DFlash2 Table -->
+    <!-- Verified LocalMaxxing DFlash2 Turbo Table -->
     <div class="table-wrap" style="margin-bottom:20px;">
       <table class="num">
         <thead>
@@ -985,7 +984,7 @@
             <th>Rig &amp; Context</th>
             <th>LocalMaxxing Benchmark</th>
             <th class="r">DSpark (k=7)</th>
-            <th class="r">DFlash2 (k=7, win=2048)</th>
+            <th class="r">DFlash2 Turbo (k=7, win=2048)</th>
             <th class="r">Gain</th>
             <th class="r">TTFT</th>
             <th class="r">Peak Temp</th>
@@ -997,81 +996,81 @@
             <td><strong>4&times; RTX 3090 (TP4, 1M)</strong></td>
             <td><code>reasoning-v1</code> (temp=0)</td>
             <td class="r">327.9 tok/s</td>
-            <td class="r"><strong>425.3 tok/s</strong></td>
-            <td class="r"><span class="pill green">+29.7%</span></td>
-            <td class="r">104.9 ms</td>
-            <td class="r">49 &deg;C</td>
-            <td><code>cmx29c2760086qv01hb3hqzed</code></td>
+            <td class="r"><strong>442.4 tok/s</strong></td>
+            <td class="r"><span class="pill green">+34.9%</span></td>
+            <td class="r">102.9 ms</td>
+            <td class="r">51 &deg;C</td>
+            <td><code>cmx3lbcib08xiny011qalsec8</code></td>
           </tr>
-          <tr>
-            <td>4&times; RTX 3090 (TP4, 1M)</td>
+          <tr class="highlight-row">
+            <td><strong>4&times; RTX 3090 (TP4, 1M)</strong></td>
             <td><code>code-v1</code> (temp=0)</td>
             <td class="r">353.4 tok/s</td>
-            <td class="r"><strong>363.3 tok/s</strong> <em>(381.2 warm)</em></td>
-            <td class="r"><span class="pill green">+2.8%</span></td>
-            <td class="r">104.2 ms</td>
-            <td class="r">46 &deg;C</td>
-            <td><code>cmx222ret0111mi011t1vfqmw</code></td>
+            <td class="r"><strong>422.3 tok/s</strong> <em>(+16.2% vs base DF2)</em></td>
+            <td class="r"><span class="pill green">+19.5%</span></td>
+            <td class="r">106.2 ms</td>
+            <td class="r">50 &deg;C</td>
+            <td><code>cmx3lbd1y08xlny01qbx4qlyn</code></td>
           </tr>
           <tr>
             <td>4&times; RTX 3090 (TP4, 1M)</td>
             <td>KV-Cache Sweep (16K to 900K)</td>
             <td class="r">237.9 to 117.9</td>
-            <td class="r"><strong>277.9 to 156.6 tok/s</strong></td>
-            <td class="r"><span class="pill green">+32.8% @ 900K</span></td>
-            <td class="r">127 to 3,594 ms</td>
+            <td class="r"><strong>283.3 to 157.9 tok/s</strong></td>
+            <td class="r"><span class="pill green">6/6 Faster</span></td>
+            <td class="r">128 to 3,536 ms</td>
             <td class="r">69 &deg;C</td>
-            <td><code>cmx29hxhk...</code> (6/6 APPROVED)</td>
+            <td><code>cmx3lbdqq...</code> (6/6 APPROVED)</td>
           </tr>
           <tr>
             <td>4&times; RTX 3090 (TP4, 1M)</td>
             <td>18-Cell Matrix (<code>c=4</code> 0/128K/256K)</td>
             <td class="r">458.5 tok/s</td>
-            <td class="r"><strong>494.8 / 416.0 / 337.5 tok/s</strong></td>
-            <td class="r"><span class="pill green">+7.9%</span></td>
-            <td class="r">16K pre: 10,623</td>
-            <td class="r">69 &deg;C</td>
-            <td><code>cmx29xjn4003ipa01y7jq3lil</code></td>
+            <td class="r"><strong>533.5 / 410.3 / 346.8 tok/s</strong></td>
+            <td class="r"><span class="pill green">+16.4%</span></td>
+            <td class="r">16K pre: 10,902</td>
+            <td class="r">73 &deg;C</td>
+            <td><code>cmx3lblzm08ywny010zvbkp89</code></td>
           </tr>
           <tr class="highlight-row">
             <td><strong>2&times; RTX 3090 (TP2, 262K)</strong></td>
             <td><code>reasoning-v1</code> (temp=0)</td>
             <td class="r">222.6 tok/s</td>
-            <td class="r"><strong>342.9 tok/s</strong></td>
-            <td class="r"><span class="pill blue">+54.0%</span></td>
-            <td class="r">100.5 ms</td>
+            <td class="r"><strong>360.7 tok/s</strong></td>
+            <td class="r"><span class="pill blue">+62.0%</span></td>
+            <td class="r">94.3 ms</td>
             <td class="r">53 &deg;C</td>
-            <td><code>cmx24gbgw000kmr01msq3270c</code></td>
+            <td><code>cmx3lbmg008zhny013ywqwf4a</code></td>
           </tr>
           <tr class="highlight-row">
             <td><strong>2&times; RTX 3090 (TP2, 262K)</strong></td>
             <td><code>code-v1</code> (temp=0)</td>
             <td class="r">228.7 tok/s</td>
-            <td class="r"><strong>314.5 tok/s</strong> <em>(329.4 warm)</em></td>
-            <td class="r"><span class="pill blue">+37.5%</span></td>
-            <td class="r">99.7 ms</td>
-            <td class="r">59 &deg;C</td>
-            <td><code>cmx2a4fdx0059pa01pdpmk5an</code></td>
+            <td class="r"><strong>362.6 tok/s</strong> <em>(+15.3% vs base DF2)</em></td>
+            <td class="r"><span class="pill blue">+58.5%</span></td>
+            <td class="r">98.7 ms</td>
+            <td class="r">58 &deg;C</td>
+            <td><code>cmx3lbmzn08zkny01tcsmterv</code></td>
           </tr>
           <tr>
             <td>2&times; RTX 3090 (TP2, 262K)</td>
             <td>KV-Cache Sweep (16K to 200K)</td>
             <td class="r">175.2 to 121.8</td>
-            <td class="r"><strong>228.5 to 171.2 tok/s</strong></td>
-            <td class="r"><span class="pill blue">+40.6% @ 200K</span></td>
-            <td class="r">157 to 712 ms</td>
+            <td class="r"><strong>235.9 to 173.0 tok/s</strong></td>
+            <td class="r"><span class="pill blue">4/4 Faster</span></td>
+            <td class="r">154 to 680 ms</td>
             <td class="r">63 &deg;C</td>
-            <td><code>cmx2a631t...</code> (4/4 APPROVED)</td>
+            <td><code>cmx3lbp1o...</code> (4/4 APPROVED)</td>
           </tr>
           <tr>
             <td>2&times; RTX 3090 (TP2, 262K)</td>
             <td>12-Cell Matrix (<code>c=4</code> 0/16K/64K)</td>
             <td class="r">432.0 (SPEED)</td>
-            <td class="r"><strong>408.8 / 346.8 / 320.4 tok/s</strong></td>
-            <td class="r"><span class="pill slate">64K pre: 8,449</span></td>
+            <td class="r"><strong>383.9 / 380.0 / 326.9 tok/s</strong></td>
+            <td class="r"><span class="pill blue">9/9 steps/s up</span></td>
             <td class="r">16K pre: 9,100+</td>
-            <td class="r">76 &deg;C</td>
-            <td><code>cmx2aex0p00b6pa01mg8ktwyt</code></td>
+            <td class="r">74 &deg;C</td>
+            <td><code>cmx3lbrb7090jny01225ugiko</code></td>
           </tr>
         </tbody>
       </table>
@@ -1178,7 +1177,7 @@
     </p>
 
     <div class="grid-2" style="margin-bottom:20px;">
-      <!-- CHART 1A: wren-main Decode & Concurrency -->
+      <!-- CHART 1A: TP4 main (4x 3090) Decode & Concurrency -->
       <div class="chart-card">
         <div class="chart-title">4&times; RTX 3090 (TP4, 1M Context): Decode &amp; Throughput (tok/s)</div>
         <div class="chart-sub">Single-stream, code generation, multi-stream aggregate, and long-context decode</div>
@@ -1186,7 +1185,7 @@
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Vanilla Baseline (280 W stock)</span>
           <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Final Production (300 W Eco-Turbo)</span>
         </div>
-        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="wren-main decode throughput comparison">
+        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="TP4 main (4x 3090) decode throughput comparison">
           <!-- Gridlines (max=560 tok/s, plot x: 42..545, y: 24..232, height=208) -->
           <g stroke="#e2e8f0" stroke-width="1">
             <line x1="42" y1="232" x2="545" y2="232" stroke="#cbd5e1"/>
@@ -1264,7 +1263,7 @@
         </svg>
       </div>
 
-      <!-- CHART 1B: wren-worker Decode & Concurrency -->
+      <!-- CHART 1B: TP2 worker (2x 3090) Decode & Concurrency -->
       <div class="chart-card">
         <div class="chart-title">2&times; RTX 3090 (TP2, 262K Context): Decode &amp; Throughput (tok/s)</div>
         <div class="chart-sub">Consistent step-time reductions (15.64 &rarr; 13.84 ms) and massive long-context decode lift</div>
@@ -1272,7 +1271,7 @@
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Vanilla Baseline (250 W stock)</span>
           <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>Final Production (280 W +120/1980)</span>
         </div>
-        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="wren-worker decode throughput comparison">
+        <svg class="chart num" viewBox="0 0 560 285" role="img" aria-label="TP2 worker (2x 3090) decode throughput comparison">
           <!-- Max=400 tok/s, y = 232 - val * 208 / 400 = 232 - val * 0.52 -->
           <g stroke="#e2e8f0" stroke-width="1">
             <line x1="42" y1="232" x2="545" y2="232" stroke="#cbd5e1"/>
@@ -1350,7 +1349,7 @@
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Vanilla Baseline</span>
           <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Final Production (300 W)</span>
         </div>
-        <svg class="chart num" viewBox="0 0 560 270" role="img" aria-label="wren-main prefill scaling chart">
+        <svg class="chart num" viewBox="0 0 560 270" role="img" aria-label="TP4 main (4x 3090) prefill scaling chart">
           <!-- y range: 0..12000, y = 225 - val * 195 / 12000 = 225 - val * 0.01625 -->
           <!-- x positions (7 points): 65, 140, 215, 290, 365, 440, 515 -->
           <g stroke="#e2e8f0" stroke-width="1">
@@ -1422,7 +1421,7 @@
           <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Vanilla Baseline (250 W)</span>
           <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>Final Production (280 W)</span>
         </div>
-        <svg class="chart num" viewBox="0 0 560 270" role="img" aria-label="wren-worker prefill scaling chart">
+        <svg class="chart num" viewBox="0 0 560 270" role="img" aria-label="TP2 worker (2x 3090) prefill scaling chart">
           <!-- y range: 0..12000, y = 225 - val * 0.01625 -->
           <!-- x positions (5 points): 80, 185, 290, 395, 500 -->
           <g stroke="#e2e8f0" stroke-width="1">
@@ -1496,28 +1495,28 @@
               <th>4&times; RTX 3090 (TP4 · 1M Context)</th>
               <th class="r">Baseline (280 W)</th>
               <th class="r">DSpark (300 W)</th>
-              <th class="r">Final DFlash2 (330 W)</th>
+              <th class="r">Final DFlash2 Turbo (330 W)</th>
             </tr>
           </thead>
           <tbody>
             <tr class="subhead-row"><td colspan="4">Decode, Step Time &amp; Multi-Stream</td></tr>
-            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">241.2 tok/s</td><td class="r">327.9 tok/s</td><td class="r"><strong>425.3 tok/s</strong> <span class="pill green">+76.3%</span></td></tr>
-            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">232.8 tok/s</td><td class="r">353.4 tok/s</td><td class="r"><strong>363.3 tok/s</strong> <em>(381 warm)</em></td></tr>
-            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">14.12 / 4.15 ms</td><td class="r">11.28 / 3.05 ms</td><td class="r">104.9 ms TTFT</td></tr>
-            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">412.0 tok/s</td><td class="r">458.5 / 527.6*</td><td class="r"><strong>494.8 tok/s</strong> (0K matrix)</td></tr>
-            <tr><td>Warm 2-Stream (66K Ctx)</td><td class="r">26.3 agg</td><td class="r">87.0 agg (3.31&times;)</td><td class="r">416.0 (c=4 @ 128K)</td></tr>
+            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">241.2 tok/s</td><td class="r">327.9 tok/s</td><td class="r"><strong>442.4 tok/s</strong> <span class="pill green">+83.4%</span></td></tr>
+            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">232.8 tok/s</td><td class="r">353.4 tok/s</td><td class="r"><strong>422.3 tok/s</strong> (+19.5%)</td></tr>
+            <tr><td>1k&times;1 Step Time / TTFT</td><td class="r">14.12 / 4.15 ms</td><td class="r">11.28 / 3.05 ms</td><td class="r"><strong>9.63 to 9.94 ms</strong> / 102.9 ms TTFT</td></tr>
+            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">412.0 tok/s</td><td class="r">458.5 / 527.6*</td><td class="r"><strong>533.5 tok/s</strong> (0K matrix)</td></tr>
+            <tr><td>Warm 2-Stream / <code>c=4</code> Long Ctx</td><td class="r">26.3 agg</td><td class="r">87.0 agg (3.31&times;)</td><td class="r"><strong>410.3 / 346.8</strong> (c=4 @ 128K/256K)</td></tr>
             <tr class="subhead-row"><td colspan="4">Pure Decode Scaling by Context Size (0K &rarr; 900K / 1M)</td></tr>
-            <tr><td>16K Context Decode</td><td class="r">298.9 (audit)</td><td class="r">237.9 (LMX KV)</td><td class="r"><strong>277.9 tok/s</strong> (+16.8%)</td></tr>
-            <tr><td>65K Context Decode</td><td class="r">276.9 (audit)</td><td class="r">188.1 (LMX KV)</td><td class="r"><strong>246.8 tok/s</strong> (+31.2%)</td></tr>
-            <tr><td>131K Context Decode</td><td class="r">299.9 (audit)</td><td class="r">213.8 (LMX KV)</td><td class="r"><strong>269.2 tok/s</strong> (+25.9%)</td></tr>
-            <tr><td>262K Context Decode</td><td class="r">206.5 (audit)</td><td class="r">163.4 (LMX KV)</td><td class="r"><strong>223.0 tok/s</strong> (+36.5%)</td></tr>
-            <tr><td>524K Context Decode</td><td class="r">233.2 (audit)</td><td class="r">139.6 (LMX KV)</td><td class="r"><strong>178.6 tok/s</strong> (+27.9%)</td></tr>
-            <tr class="highlight-row"><td>900K / 1M Context Decode</td><td class="r">142.7 (1M)</td><td class="r">117.9 (900K)</td><td class="r"><strong>156.6 tok/s</strong> (+32.8%)</td></tr>
+            <tr><td>16K Context Decode</td><td class="r">298.9 (audit)</td><td class="r">237.9 (LMX KV)</td><td class="r"><strong>283.3 tok/s</strong> (+19.1%)</td></tr>
+            <tr><td>65K Context Decode</td><td class="r">276.9 (audit)</td><td class="r">188.1 (LMX KV)</td><td class="r"><strong>259.7 tok/s</strong> (+38.1%)</td></tr>
+            <tr><td>131K Context Decode</td><td class="r">299.9 (audit)</td><td class="r">213.8 (LMX KV)</td><td class="r"><strong>270.4 tok/s</strong> (+26.5%)</td></tr>
+            <tr><td>262K Context Decode</td><td class="r">206.5 (audit)</td><td class="r">163.4 (LMX KV)</td><td class="r"><strong>235.3 tok/s</strong> (+44.0%)</td></tr>
+            <tr><td>524K Context Decode</td><td class="r">233.2 (audit)</td><td class="r">139.6 (LMX KV)</td><td class="r"><strong>183.0 tok/s</strong> (+31.1%)</td></tr>
+            <tr class="highlight-row"><td>900K / 1M Context Decode</td><td class="r">142.7 (1M)</td><td class="r">117.9 (900K)</td><td class="r"><strong>157.9 (900K) / 212.2 (1M)</strong></td></tr>
             <tr class="subhead-row"><td colspan="4">Prefill, Capacity, Quality &amp; Power</td></tr>
-            <tr><td>16K / 1M Cold Prefill</td><td class="r">5,194 / 1,997</td><td class="r">10,903 / 4,243</td><td class="r"><strong>10,623 tok/s</strong> (16K matrix)</td></tr>
-            <tr class="highlight-row"><td>GPU BF16 KV Cache Capacity</td><td class="r">1,084,001 tok</td><td class="r">1,327,302 tok</td><td class="r"><strong>1,510,073 tok</strong> (+39.3%)</td></tr>
-            <tr><td>Recall / MMLU / GSM8K</td><td class="r">39/42 · 80.1%</td><td class="r">42/42 · 79.9% / 99%</td><td class="r"><strong>96.05% (97.03% Prime)</strong></td></tr>
-            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">280 W / 66 &deg;C</td><td class="r">300 W / 66 &deg;C</td><td class="r"><strong>330 W / 49 to 69 &deg;C</strong></td></tr>
+            <tr><td>16K / 1M Cold Prefill</td><td class="r">5,194 / 1,997</td><td class="r">10,903 / 4,243</td><td class="r"><strong>10,902 / 4,314 tok/s</strong></td></tr>
+            <tr class="highlight-row"><td>GPU BF16 KV Cache Capacity</td><td class="r">1,084,001 tok</td><td class="r">1,327,302 tok</td><td class="r"><strong>1,490,000+ tok</strong> (+37.5%)</td></tr>
+            <tr><td>Recall / MMLU / GSM8K</td><td class="r">39/42 · 80.1%</td><td class="r">42/42 · 79.9% / 99%</td><td class="r"><strong>42/42 · 80.00% · 97.5%</strong></td></tr>
+            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">280 W / 66 &deg;C</td><td class="r">300 W / 66 &deg;C</td><td class="r"><strong>330 W / 50 to 73 &deg;C</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -1530,26 +1529,26 @@
               <th>2&times; RTX 3090 (TP2 · 262K Context)</th>
               <th class="r">Baseline (250 W)</th>
               <th class="r">DSpark (280 W)</th>
-              <th class="r">Final DFlash2 (330 W)</th>
+              <th class="r">Final DFlash2 Turbo (330 W)</th>
             </tr>
           </thead>
           <tbody>
             <tr class="subhead-row"><td colspan="4">Decode, Step Time &amp; Multi-Stream</td></tr>
-            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">217.7 tok/s</td><td class="r">222.6 / 242.9*</td><td class="r"><strong>342.9 tok/s</strong> <span class="pill blue">+57.5%</span></td></tr>
-            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">228.7 tok/s</td><td class="r">228.7 / 239.6*</td><td class="r"><strong>314.5 tok/s</strong> <em>(329 warm)</em></td></tr>
-            <tr><td>1k&times;1 Step Time / TPOT</td><td class="r">15.64 / 4.59 ms</td><td class="r">13.84 / 4.12 ms</td><td class="r">100.5 ms TTFT</td></tr>
-            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">444.9 tok/s</td><td class="r">437.3 tok/s</td><td class="r"><strong>408.8 tok/s</strong> (0K matrix)</td></tr>
-            <tr><td>Warm 2-Stream / <code>c=4</code> Long Ctx</td><td class="r">55.4 agg (65K)</td><td class="r">71.9 agg (65K)</td><td class="r"><strong>320.4 tok/s</strong> (c=4 @ 64K)</td></tr>
+            <tr class="highlight-row"><td>Headline Decode (<code>0K</code> / <code>1k&times;1</code>)</td><td class="r">217.7 tok/s</td><td class="r">222.6 / 242.9*</td><td class="r"><strong>360.7 tok/s</strong> <span class="pill blue">+65.7%</span></td></tr>
+            <tr><td>Code Gen (<code>code-v1</code> / archetype)</td><td class="r">228.7 tok/s</td><td class="r">228.7 / 239.6*</td><td class="r"><strong>362.6 tok/s</strong> (+58.5%)</td></tr>
+            <tr><td>1k&times;1 Step Time / TTFT</td><td class="r">15.64 / 4.59 ms</td><td class="r">13.84 / 4.12 ms</td><td class="r"><strong>11.19 ms</strong> / 94.3 ms TTFT</td></tr>
+            <tr class="highlight-row"><td>Multi-Stream <code>c=4</code> Aggregate</td><td class="r">444.9 tok/s</td><td class="r">437.3 tok/s</td><td class="r"><strong>383.9 / 380.0</strong> (0K/16K, 9/9 steps/s up)</td></tr>
+            <tr><td>Warm 2-Stream / <code>c=4</code> Long Ctx</td><td class="r">55.4 agg (65K)</td><td class="r">71.9 agg (65K)</td><td class="r"><strong>326.9 tok/s</strong> (c=4 @ 64K)</td></tr>
             <tr class="subhead-row"><td colspan="4">Pure Decode Scaling by Context Size (0K &rarr; 200K / 240K)</td></tr>
-            <tr><td>16K Context Decode</td><td class="r">222.9 (audit)</td><td class="r">175.2 (LMX KV)</td><td class="r"><strong>228.5 tok/s</strong> (+30.4%)</td></tr>
-            <tr><td>65K Context Decode</td><td class="r">234.4 (audit)</td><td class="r">172.6 (LMX KV)</td><td class="r"><strong>193.1 tok/s</strong> (+11.9%)</td></tr>
-            <tr><td>131K Context Decode</td><td class="r">203.0 (audit)</td><td class="r">123.6 (LMX KV)</td><td class="r"><strong>168.2 tok/s</strong> (+36.1%)</td></tr>
-            <tr class="highlight-row"><td>200K / 240K Context Decode</td><td class="r">154.6 (240K)</td><td class="r">121.8 (200K)</td><td class="r"><strong>171.2 tok/s</strong> (+40.6%)</td></tr>
+            <tr><td>16K Context Decode</td><td class="r">222.9 (audit)</td><td class="r">175.2 (LMX KV)</td><td class="r"><strong>235.9 tok/s</strong> (+34.6%)</td></tr>
+            <tr><td>65K Context Decode</td><td class="r">234.4 (audit)</td><td class="r">172.6 (LMX KV)</td><td class="r"><strong>198.4 tok/s</strong> (+14.9%)</td></tr>
+            <tr><td>131K Context Decode</td><td class="r">203.0 (audit)</td><td class="r">123.6 (LMX KV)</td><td class="r"><strong>179.6 tok/s</strong> (+45.3%)</td></tr>
+            <tr class="highlight-row"><td>200K / 240K Context Decode</td><td class="r">154.6 (240K)</td><td class="r">121.8 (200K)</td><td class="r"><strong>173.0 tok/s</strong> (+42.0%)</td></tr>
             <tr class="subhead-row"><td colspan="4">Prefill, Capacity, Quality &amp; Power</td></tr>
             <tr><td>16K / 64K / 240K Cold Prefill</td><td class="r">7,368 / 6,352 / 3,948</td><td class="r">9,655 / 7,087 / 5,808</td><td class="r"><strong>8,449 tok/s</strong> (64K matrix)</td></tr>
             <tr class="highlight-row"><td>GPU BF16 KV Cache Capacity</td><td class="r">272,336 tok</td><td class="r">359,582 tok</td><td class="r"><strong>387,141 tok</strong> (+42.2%)</td></tr>
-            <tr><td>Recall / 44-Needle / MMLU</td><td class="r">36/36 · 79.7%</td><td class="r">44/44 · 79.6%</td><td class="r"><strong>96.04% (97.03% Prime)</strong></td></tr>
-            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">250 W / 64 &deg;C</td><td class="r">280 W / 66 &deg;C</td><td class="r"><strong>330 W / 53 to 76 &deg;C</strong></td></tr>
+            <tr><td>Recall / 44-Needle / MMLU</td><td class="r">36/36 · 79.7%</td><td class="r">44/44 · 79.6%</td><td class="r"><strong>100% Bit-Exact Greedy</strong></td></tr>
+            <tr><td>Configured Power Cap / Peak Temp</td><td class="r">250 W / 64 &deg;C</td><td class="r">280 W / 66 &deg;C</td><td class="r"><strong>330 W / 53 to 74 &deg;C</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -1716,14 +1715,14 @@
       <span class="pill amber">Eco-Turbo Curve</span>
     </div>
     <p class="sec-desc">
-      Because custom communication and fused kernels shifted compute off the power-hungry stall paths, applying a <strong>+120 MHz V/F undervolt + clock cap</strong> lets <code>wren-main</code> deliver <strong>99% of 330 W peak throughput at 300 W</strong> while slashing <strong>-98 W</strong> of wall heat and <strong>-4&nbsp;&deg;C</strong> peak temperature (and even <code>260 W</code> still breaks 320 tok/s!).
+      Because custom communication and fused kernels shifted compute off the power-hungry stall paths, applying a <strong>+120 MHz V/F undervolt + clock cap</strong> lets <code>TP4 main (4x 3090)</code> deliver <strong>99% of 330 W peak throughput at 300 W</strong> while slashing <strong>-98 W</strong> of wall heat and <strong>-4&nbsp;&deg;C</strong> peak temperature (and even <code>260 W</code> still breaks 320 tok/s!).
     </p>
 
     <div class="grid-2">
       <div class="chart-card">
         <div class="chart-title">4&times; RTX 3090 (TP4) Pareto Frontier: Decode Speed vs. Total GPU Power (4 Cards)</div>
         <div class="chart-sub">Software optimization lifted the curve by <strong>+87 tok/s at the exact same power draw</strong></div>
-        <svg class="chart num" viewBox="0 0 540 260" role="img" aria-label="Pareto efficiency curve for wren-main">
+        <svg class="chart num" viewBox="0 0 540 260" role="img" aria-label="Pareto efficiency curve for TP4 main (4x 3090)">
           <!-- X: 920 W .. 1200 W -> x: 58 .. 510 (scale = 452/280 = 1.6143 px/W) -->
           <!-- Y: 220 .. 345 tok/s -> y: 220 .. 26 (scale = 194/125 = 1.552 px/tok) -->
           <g stroke="#e2e8f0" stroke-width="1">
@@ -1840,7 +1839,7 @@
         </div>
         <div class="tier-body">
           <ul>
-            <li><strong>CPU Governor + EPP = <code>performance</code>:</strong> Eliminates decode-step host-dispatch jitter (<code>wren-cpu-performance.service</code>).</li>
+            <li><strong>CPU Governor + EPP = <code>performance</code>:</strong> Eliminates decode-step host-dispatch jitter (<code>cpu-performance.service</code>).</li>
             <li><strong><code>iommu=pt pcie_aspm=off</code>:</strong> Cuts PCIe DMA latency <code>+1.4% to +7.3%</code> on AMD EPYC/Threadripper &amp; Intel Xeon hosts without disabling IOMMU security globally.</li>
             <li><strong>vLLM Serving Flags:</strong> <code>max-num-batched-tokens=4096</code>, tuned <code>gpu-memory-utilization</code>, <code>--prefix-cache-retention-interval 64</code>, <code>--enable-batch-sharded-sampling</code>, removing stale static <code>nccl-topo.xml</code> files.</li>
           </ul>
@@ -2010,12 +2009,13 @@ scripts/
         <div>
           <div class="pkg-header">
             <div class="pkg-name mono">4. inkling2-dflash2-vllm</div>
-            <span class="pill green">Any GPU · DFlash2 Fixes</span>
+            <span class="pill green">Any GPU · DFlash2 Turbo</span>
           </div>
           <p style="font-size:13.3px; color:var(--ink-2); margin-top:4px;">
-            Universal upstream vLLM v1 fixes for <code>incoai/Inkling-2-Mini-DFlash2</code> plus SM86 FULL_DECODE_ONLY CUDA-graph recipe (425.3 tok/s TP4, 342.9 tok/s TP2) and Apache 2.0 <code>Prime</code> / <code>Unbound</code> Pareto benchmarks.
+            Universal upstream vLLM v1 fixes + 5-part Turbo stack (<code>apply_turbo_patches.py</code>: local argmax, drafter-only NVFP4 <code>lm_head</code>, 3D SWA, fast embeds, fused top-k AG) reaching <strong>442.4 tok/s</strong> TP4 (beats 2x 5090) and <strong>360.7 tok/s</strong> TP2.
           </p>
 <pre><code>apply_dflash2_patches.py # 4 core fixes
+apply_turbo_patches.py   # 5 Turbo opts
 tools/verify_dflash2_acceptance.py
 examples/
 ├── launch-tp4-3090-dflash2.sh
@@ -2024,8 +2024,8 @@ examples/
         </div>
         <div>
           <div style="margin-top:12px;">
-            <span class="pill green">425.3 TP4 / 342.9 TP2</span>
-            <span class="pill blue">+180K Net KV</span>
+            <span class="pill green">442.4 TP4 / 360.7 TP2</span>
+            <span class="pill blue">100% Bit-Exact</span>
           </div>
           <a class="pkg-link" href="https://github.com/TheInfamousJrod/inkling2-dflash2-vllm" target="_blank" rel="noopener">Open on GitHub &rarr;</a>
         </div>
@@ -2081,12 +2081,12 @@ examples/launch-tp{4,2}-*.sh</code></pre>
     </div>
 
     <div class="score-grid num">
-      <div class="score-box"><div class="big">42/42 + 42/42</div><div class="lbl">Main Cold &amp; Warm Recall (16K to 1M)</div></div>
+      <div class="score-box"><div class="big">42/42 + 42/42</div><div class="lbl">Turbo TP4 Cold &amp; Warm Recall (16K to 1M)</div></div>
       <div class="score-box"><div class="big">36/36 + 36/36</div><div class="lbl">Worker Cold &amp; Warm Recall (16K to 240K)</div></div>
       <div class="score-box"><div class="big">44 / 44</div><div class="lbl">Worker Needle Grid (3.73M tok, 0 fail)</div></div>
-      <div class="score-box"><div class="big">99.0% / 96.0%</div><div class="lbl">GSM8K Chat (Main / Worker)</div></div>
-      <div class="score-box"><div class="big">79.91% / 79.56%</div><div class="lbl">MMLU-1140 Logit (0 err)</div></div>
-      <div class="score-box"><div class="big">14/14 · 4/4</div><div class="lbl">Goldens &amp; Hermes Agentic (Both)</div></div>
+      <div class="score-box"><div class="big">97.5% / 99.0%</div><div class="lbl">GSM8K Chat (Turbo DF2 / DSpark)</div></div>
+      <div class="score-box"><div class="big">80.00% / 79.56%</div><div class="lbl">MMLU-1140 Logit (Turbo TP4 / TP2, 0 err)</div></div>
+      <div class="score-box"><div class="big">14/14 · 4/4</div><div class="lbl">Goldens &amp; Agentic Checks (Pass)</div></div>
     </div>
 
     <div class="card">
@@ -2094,16 +2094,18 @@ examples/launch-tp{4,2}-*.sh</code></pre>
       <div class="grid-2" style="gap:12px; font-size:13.2px; color:var(--ink-2);">
         <div>
           <ul style="margin:0; padding-left:18px;">
-            <li><strong><code>VLLM_HUMMING_STREAM_K=1</code>:</strong> Non-deterministic bf16 atomics caused subtle MMLU logit jitter; always pin <code>use_stream_k=False</code>.</li>
+            <li><strong><code>--enable-expert-parallel</code> (EP4):</strong> +0.26 to +0.36 ms/step slower because Inkling2's custom <code>Inkling2MoE</code> already shards its 128 experts across TP ranks (<code>E_local=32</code> on TP4, <code>64</code> on TP2).</li>
+            <li><strong>Quantizing DFlash2 5-Layer Body (W8A16 / W4A16 / NVFP4):</strong> Unmodified BF16 body + NVFP4 drafter <code>lm_head</code> (<code>9.94 ms/step</code>) beat W8A16-g64 (<code>10.02 ms</code>), W4A16-g64 (<code>10.19 ms</code>, -8% acceptance), and all-layer NVFP4 (<code>10.42 ms</code>).</li>
+            <li><strong><code>VLLM_HUMMING_STREAM_K=1</code> &amp; <code>VLLM_ALIGN_MODE=triton</code>:</strong> Non-deterministic bf16 atomics caused subtle MMLU logit jitter; always pin <code>use_stream_k=False</code> and C++ <code>align</code>.</li>
             <li><strong><code>VLLM_SM86_GEMV=1</code> &amp; <code>SKINNY_GEMM_B1=1</code>:</strong> Microbench-fast (879 GB/s), but caused slight MMLU-100 dip / 32K thinking cutoff. Keep standard <code>SKINNY_GEMM=1</code> (<code>M=2..16</code>).</li>
-            <li><strong><code>MNBT=8192</code> vs. <code>4096</code>:</strong> With <code>Hier4-CE</code> + <code>ATTN_SM86</code>, <code>4096</code> matched <code>8192</code> prefill while keeping +166K (main) / +58K (worker) extra KV cache!</li>
           </ul>
         </div>
         <div>
           <ul style="margin:0; padding-left:18px;">
+            <li><strong><code>MNBT=8192</code> vs. <code>4096</code>:</strong> With <code>Hier4-CE</code> + <code>ATTN_SM86</code>, <code>4096</code> matched <code>8192</code> prefill while keeping +166K (main) / +58K (worker) extra KV cache.</li>
             <li><strong>DSpark <code>[7,7,5]</code> on TP2 Worker:</strong> Great on TP4 main, but hurt TP2 <code>c4</code> concurrency (432 &rarr; 360 tok/s). Keep uniform <code>k=7</code> on TP2; <code>k &ge; 8</code> is unsupported by the drafter.</li>
             <li><strong>Out-of-Tree Open-Kernel P2P Driver:</strong> Too fragile against <code>nvidia 595.99</code> + <code>gpu-unlock</code> + Linux 7.0 + 256 MB BAR1; pure-userspace <code>Hier4-CE</code> hits 5.49&times; NCCL cleanly.</li>
-            <li><strong>Static <code>NCCL_TOPO_FILE=/topo.xml</code>:</strong> Hurt baseline TP4 decode by ~8%: removing it gave an immediate free win.</li>
+            <li><strong>Static <code>NCCL_TOPO_FILE=/topo.xml</code> &amp; <code>TP4_HIER2SM=0</code>:</strong> Both hurt TP4 decode latency; keep default <code>HIER2SM</code> + clean NCCL topology discovery.</li>
           </ul>
         </div>
       </div>
@@ -2112,7 +2114,7 @@ examples/launch-tp{4,2}-*.sh</code></pre>
 
   <footer>
     <div><strong>Inkling-2-Mini &amp; Multi-GPU Optimization Report</strong> · <a href="https://github.com/TheInfamousJrod" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;text-decoration:none;">github.com/TheInfamousJrod</a> · 100% Weight-Lossless Verification</div>
-    <div>Verified LocalMaxxing DFlash2: <code>cmx29c2760086qv01hb3hqzed</code> (425.3 tok/s TP4) · <code>cmx24gbgw000kmr01msq3270c</code> (342.9 tok/s TP2)</div>
+    <div>Verified LocalMaxxing DFlash2 Turbo: <code>cmx3lbcib08xiny011qalsec8</code> (442.4 tok/s TP4, beats 2x 5090) · <code>cmx3lbmg008zhny013ywqwf4a</code> (360.7 tok/s TP2)</div>
   </footer>
 </main>
 </body>

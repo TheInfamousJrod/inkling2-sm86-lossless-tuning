@@ -14,13 +14,13 @@
 
 ## Upstream Prerequisites, Credits & Tensor Core Unlock Disclosure
 
-This toolkit builds directly on outstanding open-source community work — none of the upstream repos are vendored here so you always get their latest fixes and full credit goes to the original authors:
+This toolkit builds directly on outstanding open-source community work: none of the upstream repos are vendored here so you always get their latest fixes and full credit goes to the original authors:
 
-- **Base Ampere (SM86) vLLM Port:** [`Hiutaky/vllm` (`ampere-port` branch)](https://github.com/Hiutaky/vllm/tree/ampere-port) & upstream [`vllm-project/vllm#69165`](https://github.com/vllm-project/vllm/pull/69165) / [`#69444`](https://github.com/vllm-project/vllm/pull/69444) — provides the foundational SM86 port of `Inkling-2-Mini`.
-- **Lossless Triton Helper Kernels:** [`lulakien/inkling2-mini-3090-recipe`](https://github.com/lulakien/inkling2-mini-3090-recipe) — source of the lossless `skinny_gemm.py`, `attention_sm90.py`, `attn_res.py`, `e4m3.py`, and `VLLM_SCONV_TAIL` / `INKLING2_FAR_ATTN` / `VLLM_ATTN_SPLITK` kernel foundations (we omit `lulakien`'s optional W8/INT8 dense weight quant and FP8 KV cache to remain 100% weight- & KV-lossless).
-- **Optional Tensor Core Unlock (GeForce RTX 3090 Only):** [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock) (GPL-2.0 pre-driver Linux kernel module) — lifts NVIDIA's consumer GeForce FP32-accumulate BF16/FP16 Tensor Core rate cap (~71 TFLOPS &rarr; ~142 TFLOPS on GA102).
+- **Base Ampere (SM86) vLLM Port:** [`Hiutaky/vllm` (`ampere-port` branch)](https://github.com/Hiutaky/vllm/tree/ampere-port) & upstream [`vllm-project/vllm#69165`](https://github.com/vllm-project/vllm/pull/69165) / [`#69444`](https://github.com/vllm-project/vllm/pull/69444): provides the foundational SM86 port of `Inkling-2-Mini`.
+- **Lossless Triton Helper Kernels:** [`lulakien/inkling2-mini-3090-recipe`](https://github.com/lulakien/inkling2-mini-3090-recipe): source of the lossless `skinny_gemm.py`, `attention_sm90.py`, `attn_res.py`, `e4m3.py`, and `VLLM_SCONV_TAIL` / `INKLING2_FAR_ATTN` / `VLLM_ATTN_SPLITK` kernel foundations (we omit `lulakien`'s optional W8/INT8 dense weight quant and FP8 KV cache to remain 100% weight- & KV-lossless).
+- **Optional Tensor Core Unlock (GeForce RTX 3090 Only):** [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock) (GPL-2.0 pre-driver Linux kernel module): lifts NVIDIA's consumer GeForce FP32-accumulate BF16/FP16 Tensor Core rate cap (~71 TFLOPS &rarr; ~142 TFLOPS on GA102).
   - **When you need it:** Required on consumer GeForce RTX 3090s if you want to reproduce our exact **~10.9K tok/s 16K prefill / `4m 5s` 1M-context** numbers. **Not needed** on workstation/datacenter Ampere cards (RTX A6000 / A5000 / A40 / A100), which already ship unlocked in hardware.
-  - **What happens *without* `gpu-unlock`:** Every single optimization in this repo and [`vllm-nvlink-pair-comm`](https://github.com/TheInfamousJrod/vllm-nvlink-pair-comm) still works out of the box! You still get the full NVLink/DMA collective speedup, `VLLM_MARKOV_FUSED=1` (`2.93×`), `VLLM_SCONV_TAIL=1` (+22–32% KV cache), `iommu=pt`, and Eco-Turbo V/F savings — simply re-run `tools/humming_autotune_sm86.py` (~4 min) to generate Humming configs tuned for stock 71-TFLOPS compute instead of using the pre-baked `*_unlocked.json` configs.
+  - **What happens *without* `gpu-unlock`:** Every single optimization in this repo and [`vllm-nvlink-pair-comm`](https://github.com/TheInfamousJrod/vllm-nvlink-pair-comm) still works out of the box! You still get the full NVLink/DMA collective speedup, `VLLM_MARKOV_FUSED=1` (`2.93×`), `VLLM_SCONV_TAIL=1` (+22 to 32% KV cache), `iommu=pt`, and Eco-Turbo V/F savings: simply re-run `tools/humming_autotune_sm86.py` (~4 min) to generate Humming configs tuned for stock 71-TFLOPS compute instead of using the pre-baked `*_unlocked.json` configs.
   - **Quick check to see if your RTX 3090 is unlocked (~142 vs. ~71 TFLOPS):**
     ```bash
     # Check kernel boot parameter + quick BF16 FP32-accum GEMM probe inside your vLLM container:
@@ -28,7 +28,7 @@ This toolkit builds directly on outstanding open-source community work — none 
     python3 -c 'import torch, time; a=torch.randn(4096,4096,dtype=torch.bfloat16,device="cuda"); b=torch.randn(4096,4096,dtype=torch.bfloat16,device="cuda"); [a@b for _ in range(10)]; torch.cuda.synchronize(); t=time.perf_counter(); [a@b for _ in range(50)]; torch.cuda.synchronize(); print(f"{50*2*4096**3/(time.perf_counter()-t)/1e12:.1f} TFLOPS (~71=stock, ~130-142=unlocked)")'
     ```
 - **Speed + Quality Benchmark Suite (used for every MMLU, GSM8K, recall, and `ms/step` gate in this project):** [`TheInfamousJrod/vllm-honest-bench-speed-and-quality-tests`](https://github.com/TheInfamousJrod/vllm-honest-bench-speed-and-quality-tests)
-- **Verification Harness:** [`thinking-machines-lab/inkling-verify`](https://github.com/thinking-machines-lab/inkling-verify) — used for full 44-case needle-in-a-haystack validation.
+- **Verification Harness:** [`thinking-machines-lab/inkling-verify`](https://github.com/thinking-machines-lab/inkling-verify): used for full 44-case needle-in-a-haystack validation.
 
 ---
 
@@ -38,30 +38,30 @@ Use this table to pick **exactly** the pieces that apply to your machine:
 
 | Optimization / Tool | Exact Rig Only (WRX80 + `gpu-unlock`) | Any RTX 3090 / SM86 (No NVLink) | 2× 3090 / Ampere w/ NVLink (TP2) | 4× 3090 / Ampere w/ 2× NVLink Pairs (TP4) | Any GPU Running Inkling-2-Mini (4090/5090/H100) | Any vLLM Multi-GPU Linux Host |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **`vllm-nvlink-pair-comm` (`TP4-HIERAR v3`)** | — | — | — | **YES (5.49× prefill, 4.0× dec)** | — | **Any model on 2×NVLink TP4** |
-| **`vllm-nvlink-pair-comm` (`TP2-NVLink4 v1`)** | — | — | **YES (5.44× AR, 3.77× AG)** | — | — | **Any model on NVLink TP2** |
-| **`vllm-nvlink-pair-comm` (`PCIe-CE v1`, `VLLM_PCIE_COMM=1`)** | — | **YES (2×/4× PCIe: 3.0–3.75× AR, 3.8–4.27× AG!)** | Fallback | Fallback | **YES (4090/5090 PCIe!)** | **Any non-NVLink TP2/TP4/TP8** |
-| **`VLLM_MARKOV_FUSED=1`** (Fused DSpark Markov step, **2.93×**) | — | **YES** | **YES** | **YES** | **YES (any GPU w/ DSpark)** | — |
-| **`VLLM_SCONV_TAIL=1`** (+33–59% KV cache, PR #69444) | — | **YES** | **YES** | **YES** | **YES** | — |
-| **`INKLING2_FAR_ATTN=1`**, **`VLLM_ATTN_RES_2PASS=1`**, in-place softcap | — | **YES** | **YES** | **YES** | **YES** | — |
-| **`VLLM_ATTN_SM86_TUNE=1`** (`BN=32, w=4, stg=3, SCALAR_PAGE`) | — | **YES (+3–5%)** | **YES** | **YES** | SM86/SM80 only | — |
-| **`VLLM_SKINNY_GEMM=1`**, **`VLLM_ATTN_SPLITK=5`**, **`DECODE_SPLIT_MULT=2`** | — | **YES** | **YES** | **YES** | SM86 tuned | — |
-| **`tools/humming_autotune_sm86.py`** (Exact-bracket deterministic Humming v3) | Pre-baked JSONs are for unlocked 3090 | **Re-run tool for YOUR cards (4 min!)** | **Re-run `--tp 2`** | **Re-run `--tp 4`** | Works for any Humming GPU | — |
-| **DSpark schedule `[[1,1,7],[2,2,7],[3,4,5]]`** | — | Test | Keep uniform `k=7` | **YES (+11% c4)** | Test per TP | — |
-| **`tools/ampere_vf_tune.sh`** (V/F curve shift + `-lgc` ceiling) | Exact offsets (`+75/+120`) are silicon-specific | **YES (tune per silicon)** | **YES** | **YES** | Ampere/Ada/Blackwell | — |
-| **Host `cpu-performance.service` + GRUB `iommu=pt pcie_aspm=off`** | — | **YES** | **YES** | **YES (+2.6–7.3% DMA)** | **YES** | **YES (AMD/Intel Linux)** |
-| **[`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock) initramfs (142 TFLOPS BF16 FP32-accum)** | Optional upstream prerequisite | Optional on 3090 | Optional on 3090 | Optional on 3090 | N/A on A6000/A5000/H100 | — |
+| **`vllm-nvlink-pair-comm` (`TP4-HIERAR v3`)** | - | - | - | **YES (5.49× prefill, 4.0× dec)** | - | **Any model on 2×NVLink TP4** |
+| **`vllm-nvlink-pair-comm` (`TP2-NVLink4 v1`)** | - | - | **YES (5.44× AR, 3.77× AG)** | - | - | **Any model on NVLink TP2** |
+| **`vllm-nvlink-pair-comm` (`PCIe-CE v1`, `VLLM_PCIE_COMM=1`)** | - | **YES (2×/4× PCIe: 3.0 to 3.75× AR, 3.8 to 4.27× AG!)** | Fallback | Fallback | **YES (4090/5090 PCIe!)** | **Any non-NVLink TP2/TP4/TP8** |
+| **`VLLM_MARKOV_FUSED=1`** (Fused DSpark Markov step, **2.93×**) | - | **YES** | **YES** | **YES** | **YES (any GPU w/ DSpark)** | - |
+| **`VLLM_SCONV_TAIL=1`** (+33 to 59% KV cache, PR #69444) | - | **YES** | **YES** | **YES** | **YES** | - |
+| **`INKLING2_FAR_ATTN=1`**, **`VLLM_ATTN_RES_2PASS=1`**, in-place softcap | - | **YES** | **YES** | **YES** | **YES** | - |
+| **`VLLM_ATTN_SM86_TUNE=1`** (`BN=32, w=4, stg=3, SCALAR_PAGE`) | - | **YES (+3 to 5%)** | **YES** | **YES** | SM86/SM80 only | - |
+| **`VLLM_SKINNY_GEMM=1`**, **`VLLM_ATTN_SPLITK=5`**, **`DECODE_SPLIT_MULT=2`** | - | **YES** | **YES** | **YES** | SM86 tuned | - |
+| **`tools/humming_autotune_sm86.py`** (Exact-bracket deterministic Humming v3) | Pre-baked JSONs are for unlocked 3090 | **Re-run tool for YOUR cards (4 min!)** | **Re-run `--tp 2`** | **Re-run `--tp 4`** | Works for any Humming GPU | - |
+| **DSpark schedule `[[1,1,7],[2,2,7],[3,4,5]]`** | - | Test | Keep uniform `k=7` | **YES (+11% c4)** | Test per TP | - |
+| **`tools/ampere_vf_tune.sh`** (V/F curve shift + `-lgc` ceiling) | Exact offsets (`+75/+120`) are silicon-specific | **YES (tune per silicon)** | **YES** | **YES** | Ampere/Ada/Blackwell | - |
+| **Host `cpu-performance.service` + GRUB `iommu=pt pcie_aspm=off`** | - | **YES** | **YES** | **YES (+2.6 to 7.3% DMA)** | **YES** | **YES (AMD/Intel Linux)** |
+| **[`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock) initramfs (142 TFLOPS BF16 FP32-accum)** | Optional upstream prerequisite | Optional on 3090 | Optional on 3090 | Optional on 3090 | N/A on A6000/A5000/H100 | - |
 
 ---
 
 ## Included Tools & Structure
 
-- `build_lossless_overlay.py` — Reproducible CLI patcher that clones your base `Hiutaky/vllm` Ampere overlay and applies all 100%-lossless optimizations (`VLLM_MARKOV_FUSED`, `VLLM_ATTN_SM86_TUNE`, `VLLM_SCONV_TAIL`, `VLLM_SKINNY_GEMM`, `VLLM_ATTN_RES_2PASS`, `VLLM_ATTN_SPLITK`, `VLLM_DECODE_SPLIT_MULT`, Humming SM86 tune hook, in-place softcap, and `vllm-nvlink-pair-comm`).
-- `tools/humming_autotune_sm86.py` — Exact-bracket, strictly deterministic (`use_stream_k=False`) Humming NVFP4/MXFP8 MoE GEMM autotuner. Run `--tp 2` or `--tp 4` on **your own GPU** (stock or `gpu-unlock`, 3090 or A6000) to generate optimal kernel configs in ~4 minutes without introducing bf16-atomic MMLU jitter.
-- `configs/humming_v3_tp{2,4}_sm86_unlocked.json` — Ready-to-use configs tuned on unlocked RTX 3090 (142 TFLOPS). *(If running stock 71-TFLOPS GeForce 3090s, re-run `tools/humming_autotune_sm86.py`!)*
-- `tools/ampere_vf_tune.sh` — Bounded, memory-clock-safe NVML V/F curve + boost ceiling + power-limit helper.
-- `tools/host-tuning/` — `cpu-performance.service`, `99-pcie-iommu-passthrough.cfg`, and `30-vf-undervolt.conf.example`.
-- `examples/` — Parameterized TP4 (1M context) and TP2 (262K context) Docker launch templates.
+- `build_lossless_overlay.py`: Reproducible CLI patcher that clones your base `Hiutaky/vllm` Ampere overlay and applies all 100%-lossless optimizations (`VLLM_MARKOV_FUSED`, `VLLM_ATTN_SM86_TUNE`, `VLLM_SCONV_TAIL`, `VLLM_SKINNY_GEMM`, `VLLM_ATTN_RES_2PASS`, `VLLM_ATTN_SPLITK`, `VLLM_DECODE_SPLIT_MULT`, Humming SM86 tune hook, in-place softcap, and `vllm-nvlink-pair-comm`).
+- `tools/humming_autotune_sm86.py`: Exact-bracket, strictly deterministic (`use_stream_k=False`) Humming NVFP4/MXFP8 MoE GEMM autotuner. Run `--tp 2` or `--tp 4` on **your own GPU** (stock or `gpu-unlock`, 3090 or A6000) to generate optimal kernel configs in ~4 minutes without introducing bf16-atomic MMLU jitter.
+- `configs/humming_v3_tp{2,4}_sm86_unlocked.json`: Ready-to-use configs tuned on unlocked RTX 3090 (142 TFLOPS). *(If running stock 71-TFLOPS GeForce 3090s, re-run `tools/humming_autotune_sm86.py`!)*
+- `tools/ampere_vf_tune.sh`: Bounded, memory-clock-safe NVML V/F curve + boost ceiling + power-limit helper.
+- `tools/host-tuning/`: `cpu-performance.service`, `99-pcie-iommu-passthrough.cfg`, and `30-vf-undervolt.conf.example`.
+- `examples/`: Parameterized TP4 (1M context) and TP2 (262K context) Docker launch templates.
 
 ---
 
@@ -69,7 +69,7 @@ Use this table to pick **exactly** the pieces that apply to your machine:
 
 ### 1. Build the Isolated Lossless vLLM Overlay
 Prerequisites:
-- Base `Hiutaky/vllm` Ampere overlay (e.g. `~/.local/share/wren-inkling-vllm-overlay`)
+- Base `Hiutaky/vllm` Ampere overlay (e.g. `~/.local/share/inkling-vllm-overlay`)
 - `lulakien` lossless Triton helper files (`skinny_gemm.py`, `e4m3.py`, `attention_sm90.py`, `attn_res.py`, `moe_align_block_size.py`)
 - Optional (multi-GPU TP2/TP4/TP8 rigs, both NVLink-paired AND non-NVLink PCIe): sibling repo `../vllm-nvlink-pair-comm` (omit `--comm-dir` on single-GPU rigs; on non-NVLink multi-GPU rigs pass `--comm-dir` and enable `VLLM_PCIE_COMM=1`)
 
@@ -123,9 +123,9 @@ Edit and run `examples/launch-tp4-3090-nvlink-pairs.sh` (TP4, 1M ctx) or `exampl
 - **Quality & Agentic Evals on 4x RTX 3090 (`APPROVED`):** HumanEval+ **90.24%** (148/164), MBPP+ **81.97%** (355/378), ARC-Challenge **96.46%** (654/678), GSM8K **96.05%** (292/304), HellaSwag **75.74%** (843/1,113), CRUD-Bench **95.00%** (38/40 across 100% coverage), Terminal-Bench 2.1 **23.53%** (4/17 across 2 capped shards).
 
 ### Optional External Drafter Companion Repo: [`TheInfamousJrod/inkling2-dflash2-vllm`](https://github.com/TheInfamousJrod/inkling2-dflash2-vllm)
-Because [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache 2.0) requires downloading a separate **0.99 GB BF16** draft checkpoint and relies on 4 universal upstream vLLM bugfixes (not specific to SM86), it lives in its own companion repository and composes cleanly on top of this overlay:
-- **4x RTX 3090 + DFlash2 (`k=7, win=2048`):** **425.3 tok/s** verified `reasoning-v1` (**+29.7%**, `cmx29c2760086qv01hb3hqzed`), **363.3 tok/s** verified `code-v1` (**+2.8%**, `cmx222ret0111mi011t1vfqmw`; 381.2 warm), **277.9 to 156.6 tok/s** across 16K to 900K KV-cache sweep (**+32.8% at 900K**), **494.8 tok/s** at `c=4` decode (18-cell matrix `cmx29xjn4003ipa01y7jq3lil`, 10,623 tok/s 16K prefill), and **1.51M** net BF16 KV cache tokens (up from 1.33M).
-- **2x RTX 3090 + DFlash2 (`k=7, win=2048`):** **342.9 tok/s** verified `reasoning-v1` (**+54.0%**, `cmx24gbgw000kmr01msq3270c`), **314.5 tok/s** verified `code-v1` (**+37.5%**, `cmx2a4fdx0059pa01pdpmk5an`; 329.4 warm), **228.5 to 171.2 tok/s** across 16K to 200K KV-cache sweep (**+40.6% at 200K**), **408.8 tok/s** at `c=4` decode (12-cell matrix `cmx2aex0p00b6pa01mg8ktwyt`, 8,449 tok/s 64K prefill), and **387K** net BF16 KV cache tokens (up from 360K).
+Because [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) (Apache 2.0) requires downloading a separate **0.99 GB BF16** draft checkpoint and relies on 4 universal upstream vLLM bugfixes plus 5 optional env-var-gated Turbo patches (`VLLM_GREEDY_LOCAL_ARGMAX`, `E044` drafter-only NVFP4 `lm_head`, `E042` 3D Triton SWA, `E046` fast text embeds, `VLLM_FUSED_TOPK_AG`), it lives in its own companion repository and composes cleanly on top of this overlay:
+- **4x RTX 3090 + DFlash2 Turbo (`k=7, win=2048`):** **442.4 tok/s** verified `reasoning-v1` (**+34.9%** vs. DSpark, surpassing `2x RTX 5090` at 440.5 tok/s, `cmx3lbcib08xiny011qalsec8`), **422.3 tok/s** verified `code-v1` (**+19.5%** vs. DSpark / **+16.2%** vs. base DFlash2, `cmx3lbd1y08xlny01qbx4qlyn`), **283.3 to 157.9 tok/s** across 16K to 900K KV-cache (6/6 depths strictly faster), **212.2 tok/s at 1,008K (1M)** with 100% cold/warm recall, **533.5 tok/s** at `c=4` decode (18-cell matrix `cmx3lblzm08ywny010zvbkp89`), **80.00% MMLU-1140**, **97.5% GSM8K-200**, **14/14 goldens**, **4/4 agentic checks**, and **1.49M** net BF16 KV cache tokens.
+- **2x RTX 3090 + DFlash2 Turbo (`k=7, win=2048`):** **360.7 tok/s** verified `reasoning-v1` (**+62.0%** vs. DSpark, `cmx3lbmg008zhny013ywqwf4a`), **362.6 tok/s** verified `code-v1` (**+58.5%** vs. DSpark / **+15.3%** vs. base DFlash2, `cmx3lbmzn08zkny01tcsmterv`), **235.9 to 173.0 tok/s** across 16K to 200K KV-cache (4/4 depths strictly faster), and **9/9** Inference Matrix decode cells strictly faster (`cmx3lbrb7090jny01225ugiko`).
 - **Tested Apache 2.0 Anti-Overthinking Fine-Tunes (paired on both 4x and 2x 3090 + DFlash2, local-only):** [`nokeepai/Inkling-2-Mini-Prime`](https://huggingface.co/nokeepai/Inkling-2-Mini-Prime) and [`nokeepai/Inkling-2-Mini-Unbound`](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound) (v3) cut generated tokens by **41% to 79%**, raised DFlash2 acceptance to **4.33 to 5.19 tok/pass**, sped up wall-clock task completion by **1.5x to 2.5x**, and **improved** GSM8K (96.04% -> **97.03%** on both rigs), HumanEval+ (89.66% -> **92.24%** Prime / **91.38% to 93.10%** Unbound), and TP2 CRUD-Bench (6/8 -> **7/8**) while holding 8/8 native tool calling and 2/2 64K/128K needle recall. See [`inkling2-dflash2-vllm`](https://github.com/TheInfamousJrod/inkling2-dflash2-vllm) for both full 4x and 2x 3090 Pareto tables including `autotrust/inkling-2-mini-concise` and `harness-hub/Inkling-2-Mini-pi-adapted-preview` LoRA.
 
 ---
