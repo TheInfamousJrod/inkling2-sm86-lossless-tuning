@@ -134,5 +134,11 @@ Because [`incoai/Inkling-2-Mini-DFlash2`](https://huggingface.co/incoai/Inkling-
 - **When upgrading vLLM:** Re-run `build_lossless_overlay.py` against the new base overlay. Every patch uses exact fail-fast assertions (`must_replace`), immediately flagging anything upstream vLLM has merged or refactored.
 - **When switching to another model (Llama / Qwen / DeepSeek):** Keep `vllm-nvlink-pair-comm` (`VLLM_TP4_HIERAR=1` / `VLLM_TP2_NVLINK=1`), host tuning (`cpu-performance`, `iommu=pt`), and `ampere_vf_tune.sh`; drop the `Inkling-2`-specific env vars (`VLLM_SCONV_TAIL`, `VLLM_MARKOV_FUSED`, `INKLING2_FAR_ATTN`, `VLLM_HUMMING_SM86_TUNE`, etc.).
 
+## Companion Repositories & Mirrors
+- **Interactive Hardware x Model Benchmark Hub:** [GitHub Repo](https://github.com/TheInfamousJrod/local-llm-hardware-benchmarks) | [Live GitHub Pages](https://theinfamousjrod.github.io/local-llm-hardware-benchmarks/) | [Live HF Space](https://huggingface.co/spaces/ronburgundyswanson/local-llm-hardware-benchmarks) | [HF Benchmark Dataset](https://huggingface.co/datasets/ronburgundyswanson/local-llm-hardware-benchmarks-data)
+- **Hugging Face Mirror & Collection:** [`ronburgundyswanson/inkling2-sm86-sm120-lossless-tuning`](https://huggingface.co/datasets/ronburgundyswanson/inkling2-sm86-sm120-lossless-tuning) | [Full Toolkit Collection](https://huggingface.co/collections/ronburgundyswanson/local-llm-hardware-benchmarks-and-vllm-tuning-toolkits-6b1474aa4df96aab3c8ed7f6)
+- **Qwen4-35B-A3B SM86 & SM120 tuning:** [`TheInfamousJrod/qwen4-35b-a3b-sm86-sm120-tuning`](https://github.com/TheInfamousJrod/qwen4-35b-a3b-sm86-sm120-tuning)
+- **Inkling-2-Mini SM120 (RTX 5090) lossless tuning:** [`TheInfamousJrod/inkling2-sm120-lossless-tuning`](https://github.com/TheInfamousJrod/inkling2-sm120-lossless-tuning)
+
 ## License
 Apache 2.0.
